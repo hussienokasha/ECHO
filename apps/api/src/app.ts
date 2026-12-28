@@ -1,25 +1,21 @@
 
 import express from 'express';
-import { errorHandler } from './common/middlewares/error-handler.middleware';
-import { NotFoundError } from './common/errors/not-found.error';
 
+import { errorHandler } from './common/middlewares/error-handler.middleware';
 
 const app = express();
 
 app.use(express.json());
 
-
-app.get("/",(_req,res)=>{
-    res.status(200).json({
-        status: 'ok',
-        service: 'ECHO API',
-        timestamp: new Date().toISOString()
-    })
-})
-
-app.get('/test-error', (_req, _res, next) => {
-  next(new NotFoundError('Test resource not found'));
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'ECHO API',
+    timestamp: new Date().toISOString(),
+  });
 });
 
-app.use(errorHandler)
+// Must be registered after all routes and middleware.
+app.use(errorHandler);
+
 export default app;
