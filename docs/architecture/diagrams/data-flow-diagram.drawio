@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2027-01-01T00:00:00.000Z" agent="ChatGPT" version="24.7.17" type="device">
+  <diagram id="echo-dfd-v02" name="ECHO Data Flow">
+    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="z1" value="CLIENT / UNTRUSTED ZONE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;verticalAlign=top;align=left;spacingTop=10;fontStyle=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="30" y="60" width="250" height="790" as="geometry"/>
+        </mxCell>
+        <mxCell id="z2" value="ECHO BACKEND TRUST BOUNDARY&lt;br&gt;&lt;font style='font-size:12px'&gt;Single Modular Monolith • Node.js 24 • Express 5 • Socket.IO&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;verticalAlign=top;align=left;spacingTop=10;fontStyle=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="320" y="60" width="760" height="790" as="geometry"/>
+        </mxCell>
+        <mxCell id="z3" value="DATA &amp; EXTERNAL SYSTEM BOUNDARIES" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;verticalAlign=top;align=left;spacingTop=10;fontStyle=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="60" width="430" height="790" as="geometry"/>
+        </mxCell>
+        <mxCell id="guest" value="Guest User&lt;br&gt;&lt;font style='font-size:10px'&gt;Registration / login&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="65" y="140" width="180" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="user" value="Registered User&lt;br&gt;&lt;font style='font-size:10px'&gt;Profile, discovery, chat, media&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="65" y="290" width="180" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="operator" value="Platform Operator&lt;br&gt;&lt;font style='font-size:10px'&gt;Authorized operations&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="65" y="650" width="180" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="entry" value="API &amp; Real-Time Entry&lt;br&gt;&lt;font style='font-size:10px'&gt;HTTPS REST • WSS Socket.IO&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="370" y="130" width="230" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="Authentication &amp; Session Management&lt;br&gt;&lt;font style='font-size:10px'&gt;Argon2id • JWT • refresh rotation • CSRF&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="680" y="120" width="320" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="profile" value="User / Profile / Privacy&lt;br&gt;&lt;font style='font-size:10px'&gt;Ownership and visibility rules&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="370" y="270" width="230" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="discovery" value="Interest &amp; Discovery&lt;br&gt;&lt;font style='font-size:10px'&gt;≤10 interests • shared-interest rule&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="680" y="270" width="320" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="conversation" value="Conversation &amp; Messaging&lt;br&gt;&lt;font style='font-size:10px'&gt;Persist then coordinate Socket.IO delivery&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="370" y="420" width="230" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="presence" value="Presence &amp; Typing&lt;br&gt;&lt;font style='font-size:10px'&gt;Transient, authorized events&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="680" y="420" width="320" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="media" value="File &amp; Media Management&lt;br&gt;&lt;font style='font-size:10px'&gt;Authorization and metadata coordination&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="370" y="580" width="230" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="telemetry" value="Operational Telemetry&lt;br&gt;&lt;font style='font-size:10px'&gt;Redacted logs / metrics / traces&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="680" y="690" width="320" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL&lt;br&gt;&lt;font style='font-size:10px'&gt;Persistent application data&lt;br&gt;Accessed via Prisma ORM&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="160" width="170" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="obj" value="Object Storage&lt;br&gt;&lt;font style='font-size:10px'&gt;Binary file and media objects&lt;br&gt;Provider TBD&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="350" width="150" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="ephemeral" value="Backend-managed Transient State&lt;br&gt;&lt;font style='font-size:10px'&gt;Presence / connections / typing&lt;br&gt;No Redis assumed initially&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="510" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="monitor" value="Approved Monitoring Destination (TBD)&lt;br&gt;&lt;font style='font-size:10px'&gt;Minimized telemetry&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="680" width="150" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="f1" value="HTTPS: registration / login" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="guest" target="entry">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" value="HTTPS REST + WSS Socket.IO" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="user" target="entry">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f3" value="Authenticated operational requests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="operator" target="entry">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f4" value="Credentials / cookies / session context" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="entry" target="auth">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f5" value="Account + password hash + refresh-token hash&lt;br&gt;Prisma" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#548235;" edge="1" parent="1" source="auth" target="pg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f6" value="Authenticated profile / privacy requests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="entry" target="profile">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f7" value="Interest and discovery requests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="entry" target="discovery">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f8" value="Conversation / message requests and events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="entry" target="conversation">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f9" value="Connection / presence / typing events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="entry" target="presence">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f10" value="Authorized upload / download requests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="entry" target="media">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f11" value="Profile + privacy data&lt;br&gt;Prisma" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#548235;" edge="1" parent="1" source="profile" target="pg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f12" value="Interests + discovery records&lt;br&gt;Prisma" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#548235;" edge="1" parent="1" source="discovery" target="pg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f13" value="Conversations + messages&lt;br&gt;Prisma" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#548235;" edge="1" parent="1" source="conversation" target="pg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f14" value="Transient connection / presence state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#c0504d;dashed=1;" edge="1" parent="1" source="presence" target="ephemeral">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f15" value="File metadata + ownership&lt;br&gt;Prisma" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#548235;" edge="1" parent="1" source="media" target="pg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f16" value="Object bytes via HTTPS / Storage API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="media" target="obj">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f17" value="Redacted operational telemetry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#9673a6;dashed=1;" edge="1" parent="1" source="telemetry" target="monitor">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f18" value="Authorized Socket.IO delivery over WSS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4f81bd;" edge="1" parent="1" source="conversation" target="entry">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f19" value="Authorized transient events over WSS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#c0504d;dashed=1;" edge="1" parent="1" source="presence" target="entry">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Blue: internal backend process / secure flow&lt;br&gt;Green cylinder: persistent data store&lt;br&gt;Red dashed: transient state / event flow&lt;br&gt;Purple dashed: optional external integration&lt;br&gt;Solid arrows: data / control flow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="890" width="650" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="notes" value="&lt;b&gt;Architecture notes&lt;/b&gt;&lt;br&gt;• Backend is one Modular Monolith deployment unit.&lt;br&gt;• PostgreSQL is accessed through Prisma; browser has no direct database access.&lt;br&gt;• Object Storage provider and transfer pattern remain TBD.&lt;br&gt;• No distributed cache / Redis is assumed initially.&lt;br&gt;• Message delivery guarantees and presence multi-instance coordination remain open." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="720" y="890" width="800" height="120" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
