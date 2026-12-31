@@ -1,31 +1,81 @@
 <mxfile host="app.diagrams.net">
-  <diagram name="Page-1" id="2RbPGt-MGT_yFnDs3UL-">
-    <mxGraphModel dx="1294" dy="837" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <diagram name="Container Diagram" id="echo-container-diagram">
+    <mxGraphModel dx="1250" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
       <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="9199wS0yfTFkhwAe0B7y-1" parent="1" style="swimlane;swimlaneCorners=1;startSize=0;strokeColor=#D5DAE1;strokeWidth=1;fontSize=13;fontColor=default;fillColor=#F7F8FA;" value="" vertex="1">
-          <mxGeometry height="429" width="490" x="198" y="68" as="geometry">
-            <mxRectangle height="44" width="50" x="158" y="-145" as="alternateBounds" />
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="&lt;b&gt;ECHO — Container Diagram&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="420" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="C4 Container View · Initial modular-monolith architecture" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=12;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="40" y="55" width="420" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="echo-boundary" value="&lt;b&gt;ECHO&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6B7280&quot;&gt;Application containers&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=2;dashed=1;dashPattern=8 5;arcSize=8;fillColor=#F8FAFF;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=14;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="620" height="420" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="angular" value="&lt;b&gt;Angular Client&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6B7280&quot;&gt;Web application&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Angular · TypeScript&lt;br&gt;Standalone Components&lt;br&gt;Angular Signals · RxJS&lt;br&gt;&lt;br&gt;UI, routing, client state,&lt;br&gt;profiles, discovery, messaging&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#7EA2F0;strokeWidth=2;arcSize=12;fillColor=#EEF4FF;fontSize=14;fontColor=#1B1F24;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="85" y="175" width="220" height="270" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="backend" value="&lt;b&gt;Backend Application&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6B7280&quot;&gt;Modular monolith · Single deployment unit&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Node.js 24 · TypeScript&lt;br&gt;Express 5 · Socket.IO · Prisma&lt;br&gt;&lt;br&gt;REST /api/v1 · OpenAPI 3.1&lt;br&gt;Authentication &amp; authorization&lt;br&gt;Profiles · interests · discovery&lt;br&gt;Conversations · messaging · presence&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#7EA2F0;strokeWidth=2;arcSize=12;fillColor=#EEF4FF;fontSize=14;fontColor=#1B1F24;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="395" y="175" width="220" height="270" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="supporting-label" value="&lt;b&gt;Supporting systems&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="740" y="100" width="250" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="postgres" value="&lt;b&gt;PostgreSQL Database&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6B7280&quot;&gt;Relational database&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Users &amp; profiles · interests&lt;br&gt;Discovery &amp; matching&lt;br&gt;Conversations &amp; messages&lt;br&gt;Session metadata · file metadata&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;strokeColor=#9CA3AF;strokeWidth=2;fillColor=#F3F4F6;fontSize=14;fontColor=#1B1F24;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="745" y="170" width="240" height="180" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="storage" value="&lt;b&gt;Object Storage&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6B7280&quot;&gt;Supporting external system&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Object Storage service&lt;br&gt;(provider undecided)&lt;br&gt;&lt;br&gt;Uploads · retrieval · deletion&lt;br&gt;Files and media binaries&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9CA3AF;strokeWidth=2;arcSize=12;fillColor=#F3F4F6;fontSize=14;fontColor=#1B1F24;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="745" y="390" width="240" height="150" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rest-edge" value="&lt;b&gt;HTTPS / REST / JSON&lt;/b&gt;&lt;br&gt;Cookie-based sessions&lt;br&gt;/api/v1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#7A8491;strokeWidth=1.5;fontSize=11;fontColor=#4B5563;labelBackgroundColor=#F8FAFF;endArrow=blockThin;endFill=1;endSize=7;" edge="1" parent="1" source="angular" target="backend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="235" as="sourcePoint"/>
+            <mxPoint x="395" y="235" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="9199wS0yfTFkhwAe0B7y-2" parent="9199wS0yfTFkhwAe0B7y-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=default;" value="&lt;strong&gt;ECHO System&lt;/strong&gt;" vertex="1">
-          <mxGeometry height="30" width="166" x="21" as="geometry" />
+
+        <mxCell id="socket-edge" value="&lt;b&gt;Socket.IO over WSS&lt;/b&gt;&lt;br&gt;Authenticated real-time events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#7A8491;strokeWidth=1.5;dashed=1;dashPattern=6 4;fontSize=11;fontColor=#4B5563;labelBackgroundColor=#F8FAFF;endArrow=blockThin;endFill=1;endSize=7;" edge="1" parent="1" source="angular" target="backend">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="195" y="475"/>
+              <mxPoint x="505" y="475"/>
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="9199wS0yfTFkhwAe0B7y-3" parent="9199wS0yfTFkhwAe0B7y-1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;strong&gt;Angular Client&lt;/strong&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="40" y="60" as="geometry" />
+
+        <mxCell id="prisma-edge" value="&lt;b&gt;Database connection&lt;/b&gt;&lt;br&gt;Prisma ORM" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#7A8491;strokeWidth=1.5;fontSize=11;fontColor=#4B5563;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;" edge="1" parent="1" source="backend" target="postgres">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="260"/>
+              <mxPoint x="745" y="260"/>
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="9199wS0yfTFkhwAe0B7y-4" parent="9199wS0yfTFkhwAe0B7y-1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;strong&gt;Node.js Backend&lt;/strong&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="321" y="60" as="geometry" />
+
+        <mxCell id="storage-edge" value="&lt;b&gt;Object Storage API&lt;/b&gt;&lt;br&gt;Upload · retrieve · delete" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#7A8491;strokeWidth=1.5;fontSize=11;fontColor=#4B5563;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;" edge="1" parent="1" source="backend" target="storage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="615" y="465"/>
+              <mxPoint x="745" y="465"/>
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="9199wS0yfTFkhwAe0B7y-5" parent="9199wS0yfTFkhwAe0B7y-1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;strong&gt;Object Storage&lt;/strong&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="321" y="184.5" as="geometry" />
+
+        <mxCell id="metadata-note" value="PostgreSQL stores associated file and media metadata" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="745" y="350" width="240" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="9199wS0yfTFkhwAe0B7y-6" parent="9199wS0yfTFkhwAe0B7y-1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;strong&gt;PostgreSQL&lt;/strong&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="44" y="184.5" as="geometry" />
-        </mxCell>
-        <mxCell id="9199wS0yfTFkhwAe0B7y-7" parent="9199wS0yfTFkhwAe0B7y-1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;table class=&quot;code-line&quot; dir=&quot;auto&quot; style=&quot;border-collapse: collapse; margin-bottom: 0.7em; font-family: -apple-system, BlinkMacSystemFont, &amp;quot;Segoe WPC&amp;quot;, &amp;quot;Segoe UI&amp;quot;, system-ui, Ubuntu, &amp;quot;Droid Sans&amp;quot;, sans-serif; font-size: 14px; text-align: start;&quot;&gt;&lt;tbody class=&quot;code-line&quot; dir=&quot;auto&quot;&gt;&lt;tr class=&quot;code-line&quot; dir=&quot;auto&quot;&gt;&lt;td style=&quot;padding: 5px 10px; border-top: 1px solid rgba(255, 255, 255, 0.18); border-right-color: rgba(255, 255, 255, 0.18); border-bottom-color: rgba(255, 255, 255, 0.18); border-left-color: rgba(255, 255, 255, 0.18);&quot;&gt;WebSocket&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="185" y="298" as="geometry" />
+
+        <mxCell id="security-note" value="&lt;b&gt;Security boundary&lt;/b&gt;&lt;br&gt;The Angular Client is untrusted. Authentication, authorization, privacy rules, and sensitive data access are enforced by the Backend. No direct client access to PostgreSQL or Object Storage." style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#F59E0B;strokeWidth=1.5;arcSize=8;fillColor=#FFF7E6;fontSize=11;fontColor=#1B1F24;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="945" height="70" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>

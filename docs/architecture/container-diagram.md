@@ -1,319 +1,483 @@
 # ECHO — Container Diagram
 
 **Document Status:** Draft  
-**Version:** 0.1  
+**Version:** 0.2  
 **Product:** ECHO  
 **Document Type:** Container Architecture
 
 ## 1. Purpose
 
-This document describes the high-level application containers that make up the ECHO system.
+This document describes the high-level container architecture of ECHO.
 
-It identifies their responsibilities, communication interfaces, and relationships.
+It identifies the main application containers, their responsibilities, technologies, communication protocols, and relationships.
 
-The document follows the Container level of the C4 Model.
+The document provides a logical view of the application's runtime structure without describing internal components or implementation-level details.
 
-A container represents an independently executable application, service, or data store. It does not necessarily represent a Docker container.
+The architecture follows the approved Modular Monolith approach documented in ADR-001.
 
-## 2. Scope
+## 2. Architecture Overview
 
-This document focuses on:
+ECHO follows a client-server architecture consisting of:
 
-- Frontend application.
-- Backend API application.
-- Real-time communication capabilities.
-- Persistent data storage.
-- External system integrations.
-- Communication protocols and responsibilities.
+- An Angular-based client application.
+- A Node.js backend application.
+- A PostgreSQL relational database.
+- An Object Storage service for file and media storage.
 
-Detailed internal components and implementation structures are covered by the Component Architecture documentation.
+The backend is implemented as a Modular Monolith and provides both REST API and real-time communication capabilities.
+
+The application uses a single backend deployment unit initially.
+
+Real-time functionality is integrated into the backend application through Socket.IO rather than being deployed as a separate service.
 
 ## 3. Container Overview
 
-The proposed ECHO architecture contains the following logical containers:
+The architecture contains the following primary containers and supporting systems.
 
-| Container | Responsibility | Technology Direction |
+| Container / System | Responsibility | Technology |
 |---|---|---|
-| Web Client | User interface and client-side application behavior | Angular |
-| Backend API | Business logic, authentication, authorization, and application workflows | Node.js + Express |
-| Real-Time Gateway | Real-time connections and event delivery | WebSocket-based |
-| Database | Persistent application data | Pending decision |
-| External Services | Supporting integrations such as email and monitoring | Pending selection |
+| Angular Client | User interface and client-side application logic | Angular, TypeScript |
+| Backend Application | Business logic, API, authentication, authorization, and real-time communication | Node.js 24, TypeScript, Express 5, Socket.IO |
+| Relational Database | Persistent application data and metadata | PostgreSQL |
+| Object Storage | File and media storage | Object Storage service |
 
-The final deployment boundaries of these containers remain subject to detailed architecture decisions.
+PostgreSQL and Object Storage are supporting systems accessed by the backend. Their infrastructure providers and deployment arrangements remain subject to infrastructure decisions.
 
-## 4. Container Descriptions
+## 4. Container Responsibilities
 
-### 4.1 Web Client
+### 4.1 Angular Client
 
-**Container Name:** ECHO Web Client
+**Type:** Web Application
 
-**Technology:** Angular
+**Technology:**
+- Angular
+- TypeScript
+- Angular Standalone Components
+- Angular Signals
+- RxJS
 
 **Responsibilities:**
 
-- Render the application interface.
+- Provide the user interface.
 - Handle user interactions.
-- Manage client-side navigation.
-- Perform client-side form validation.
-- Manage application state.
-- Communicate with the Backend API.
-- Establish and maintain real-time connections.
-- Display application errors and feedback.
+- Manage client-side application state.
+- Display user profiles and discovery results.
+- Support conversations and messaging interfaces.
+- Establish real-time connections.
+- Communicate with the backend through REST APIs.
+- Display presence and availability information.
+- Manage client-side routing and navigation.
+- Handle application loading, success, and error states.
 
-**Communication:**
+**Architectural Considerations:**
 
-- HTTPS for standard API requests.
-- Secure WebSocket communication for real-time functionality, subject to the final transport decision.
+- Uses a feature-based application structure.
+- Uses Standalone Components.
+- Uses Angular Signals for application and UI state.
+- Uses RxJS for asynchronous streams and event-driven operations.
+- Does not use NgRx initially.
+- Does not independently enforce security-sensitive business rules.
+- Does not directly access PostgreSQL or Object Storage.
+- Relies on the backend for authentication, authorization, and business-rule enforcement.
 
-The Web Client must not be responsible for enforcing security-sensitive business rules.
+### 4.2 Backend Application
 
-### 4.2 Backend API
+**Type:** Backend Application
 
-**Container Name:** ECHO Backend API
+**Technology:**
+- Node.js 24
+- TypeScript
+- Express 5
+- Socket.IO
+- Prisma ORM
 
-**Technology:** Node.js + Express
-
-**Responsibilities:**
-
-- Handle HTTP requests.
-- Validate incoming data.
-- Authenticate users.
-- Enforce authorization.
-- Execute business rules.
-- Coordinate application modules.
-- Manage conversations and messaging workflows.
-- Apply privacy restrictions.
-- Access persistent data.
-- Return consistent API responses.
-- Handle application errors.
-
-**Communication:**
-
-- HTTPS with the Web Client.
-- Controlled internal interfaces with the data access layer.
-- Integration interfaces with external services.
-- Coordination with real-time functionality.
-
-The backend is the primary enforcement boundary for application business rules and access control.
-
-### 4.3 Real-Time Gateway
-
-**Container Name:** ECHO Real-Time Gateway
-
-**Technology Direction:** WebSocket-based communication.
+**Architecture:**
+- Modular Monolith
+- Selective Clean Architecture
+- Domain-oriented module organization where appropriate
 
 **Responsibilities:**
 
-- Manage real-time client connections.
-- Authenticate real-time connections.
-- Enforce event-level authorization.
-- Deliver real-time messages.
-- Distribute presence updates.
-- Handle typing indicator events.
-- Manage connection lifecycle.
-- Support reconnection behavior.
+- Expose versioned REST API endpoints.
+- Handle authentication and authorization.
+- Manage user accounts and profiles.
+- Manage user interests.
+- Implement user discovery and matching.
+- Manage conversations.
+- Process and deliver messages.
+- Manage user presence.
+- Enforce privacy and access-control rules.
+- Validate incoming requests.
+- Coordinate database operations.
+- Coordinate file and media storage operations.
+- Manage real-time communication.
+- Handle application-level errors.
+- Protect sensitive application data.
 
-The final deployment model is not yet decided.
+**API Interface:**
 
-The real-time capability may initially be implemented within the Backend API process rather than deployed as a separate application.
+The backend exposes REST endpoints under:
 
-It is represented separately here as a logical responsibility, not as an approved independent deployment container.
+`/api/v1`
 
-### 4.4 Database
+The API uses JSON for request and response payloads.
 
-**Container Name:** ECHO Database
+API documentation follows OpenAPI 3.1.
 
-**Technology:** Pending decision.
+**Real-Time Interface:**
+
+The backend integrates Socket.IO for real-time functionality, including:
+
+- Messaging events.
+- Presence updates.
+- Relevant conversation events.
+- Other authorized real-time notifications.
+
+Real-time connections must authenticate users and enforce authorization for every relevant event.
+
+**Architectural Considerations:**
+
+- The backend operates as a single deployment unit initially.
+- Business modules are organized within the same application.
+- Real-time functionality is part of the backend application.
+- No separate Real-Time Gateway deployment is required initially.
+- Prisma is used as the approved ORM.
+- Database access is restricted to backend application components.
+- Business rules are enforced on the server side.
+
+### 4.3 PostgreSQL Database
+
+**Type:** Relational Database
+
+**Technology:** PostgreSQL
 
 **Responsibilities:**
 
 - Persist user account information.
-- Store user profile data.
-- Store interests and matching-related data.
-- Persist conversations and messages.
-- Store privacy settings.
-- Maintain required relationships and constraints.
-- Support transactional data operations.
+- Store profile information.
+- Store user interests.
+- Store discovery and matching-related data.
+- Persist conversations.
+- Persist messages.
+- Store session and refresh-token metadata.
+- Store file and media metadata.
+- Support relational integrity and transactional operations.
 
-The database technology, schema, indexing strategy, and migration approach will be documented during database design.
+**Architectural Considerations:**
 
-### 4.5 External Services
+- PostgreSQL is the approved relational database.
+- Prisma ORM provides the application's database access layer.
+- Relational integrity and database constraints must support business-rule enforcement.
+- Sensitive information must be appropriately protected.
+- Database access must occur through authorized backend components.
+- Database schema changes must be managed through controlled migrations.
 
-External services may provide supporting capabilities.
+### 4.4 Object Storage
 
-Potential integrations include:
+**Type:** Object Storage System
 
-- Email delivery.
-- File and media storage.
-- Monitoring and observability.
-- Hosting infrastructure.
+**Technology:** Object Storage service.
 
-These integrations are not confirmed implementation requirements until their business and technical needs are validated.
+**Responsibilities:**
 
-## 5. Container Communication
+- Store uploaded files.
+- Store user media.
+- Store other supported binary resources.
+- Provide file retrieval capabilities.
+- Support file deletion and lifecycle operations.
 
-### 5.1 Web Client to Backend API
+**Architectural Considerations:**
 
-The Web Client communicates with the Backend API using HTTPS.
+- Object Storage is the approved approach for file and media storage.
+- The backend coordinates storage operations.
+- PostgreSQL stores the associated file and media metadata.
+- File metadata and stored objects must remain logically consistent.
+- Access to stored resources must follow authorization and privacy requirements.
+- Storage credentials must not be exposed to unauthorized clients.
+- The specific Object Storage provider remains undecided.
 
-Typical operations include:
+## 5. Container Relationships
 
-- Registration and login.
-- Profile management.
-- Interest management.
-- User discovery.
-- Conversation management.
-- Message history retrieval.
-- Privacy settings.
+The following relationships describe how the main containers and supporting systems communicate.
 
-### 5.2 Web Client to Real-Time Gateway
+### 5.1 Angular Client → Backend Application
 
-The Web Client establishes a real-time connection for supported functionality.
+**Protocol:** HTTPS  
+**Communication Style:** REST / JSON
 
-Potential events include:
+The Angular Client communicates with the Backend Application to:
 
-- Incoming messages.
-- Presence changes.
-- Typing indicators.
-- Connection status updates.
+- Register and authenticate users.
+- Manage user profiles.
+- Manage interests.
+- Request discovery results.
+- Create and access conversations.
+- Send and retrieve messages.
+- Manage privacy settings.
+- Access other protected application functionality.
 
-Connection authentication and event authorization must be enforced.
+Authentication and session handling follow the approved cookie-based authentication strategy.
 
-### 5.3 Backend API to Database
+### 5.2 Angular Client ↔ Backend Application
 
-The Backend API accesses persistent data through controlled data access components.
+**Protocol:** Socket.IO over secure transport (WSS)
 
-Database access must not be exposed directly to the Web Client.
+The Angular Client establishes an authenticated real-time connection with the Backend Application.
 
-### 5.4 Backend API to External Services
+The connection supports:
 
-The Backend API communicates with external providers through controlled integration interfaces.
+- Real-time messaging.
+- Message delivery events.
+- Presence updates.
+- Conversation-related events.
+- Other authorized real-time notifications.
 
-External service failures must be handled safely and consistently.
+The backend is responsible for authenticating connections, validating events, and enforcing access permissions.
 
-### 5.5 Real-Time Gateway to Backend Capabilities
+### 5.3 Backend Application ↔ PostgreSQL
 
-Real-time operations must coordinate with backend business rules to ensure:
+**Technology:** Prisma ORM  
+**Communication:** Database connection
 
-- Conversation membership is validated.
-- Message permissions are enforced.
-- Presence privacy is respected.
-- Unauthorized events are rejected.
-- Message persistence and delivery behavior remain consistent.
+The Backend Application accesses PostgreSQL through Prisma.
+
+The database stores persistent application data and metadata.
+
+All database operations must be performed through authorized backend application components.
+
+### 5.4 Backend Application ↔ Object Storage
+
+**Communication:** Object Storage API
+
+The Backend Application coordinates file and media operations, including:
+
+- Uploading objects.
+- Retrieving objects.
+- Deleting objects.
+- Managing access to stored resources.
+
+Associated metadata is maintained in PostgreSQL.
 
 ## 6. Communication Protocols
 
-| Communication | Proposed Protocol |
-|---|---|
-| Web Client → Backend API | HTTPS / REST |
-| Web Client → Real-Time Gateway | Secure WebSocket |
-| Backend API → Database | Database-specific protocol |
-| Backend API → Email Provider | Provider API |
-| Backend API → External Storage | Provider API |
-| Backend API → Monitoring | Monitoring integration protocol |
+| Source | Destination | Protocol / Technology | Purpose |
+|---|---|---|---|
+| Angular Client | Backend Application | HTTPS / REST / JSON | Application API communication |
+| Angular Client | Backend Application | Socket.IO over WSS | Real-time communication |
+| Backend Application | PostgreSQL | Database connection through Prisma | Persistent data access |
+| Backend Application | Object Storage | Storage API | File and media operations |
 
-Specific protocols and providers must be confirmed during detailed design.
+All communication across untrusted network boundaries must use appropriate secure transport mechanisms.
 
-## 7. Security Boundaries
+## 7. Authentication and Authorization
 
-Each container must follow appropriate security responsibilities.
+Authentication and session management follow ADR-006.
 
-### 7.1 Web Client
+The approved strategy includes:
 
-- Must not contain trusted authorization logic.
-- Must protect sensitive client-side information.
-- Must use secure communication.
-- Must handle authentication state safely.
+- HttpOnly Secure Cookies.
+- Short-lived JWT Access Tokens.
+- Opaque Refresh Tokens.
+- Refresh Token Rotation.
+- Hashed Refresh Token storage in PostgreSQL.
+- CSRF protection.
+- Session revocation.
+- Argon2id password hashing.
 
-### 7.2 Backend API
+The Backend Application is responsible for authentication and authorization enforcement.
 
-- Must validate incoming requests.
-- Must authenticate and authorize protected operations.
-- Must enforce business rules.
-- Must protect sensitive information.
-- Must prevent unauthorized data access.
+The Angular Client must not be treated as a trusted authorization boundary.
 
-### 7.3 Real-Time Gateway
+Protected REST endpoints and real-time events must enforce the appropriate access-control rules.
 
-- Must authenticate connections.
-- Must authorize subscriptions and events.
-- Must prevent cross-user data leakage.
-- Must validate incoming event payloads.
+## 8. Data Management
 
-### 7.4 Database
+### 8.1 Relational Data
 
-- Must not be directly accessible from public clients.
-- Must restrict access to authorized application components.
-- Must protect sensitive persisted information.
-- Must support appropriate backup and recovery controls.
+Application data is stored in PostgreSQL.
 
-## 8. Deployment Considerations
+Prisma provides the approved data access abstraction.
 
-The logical container structure does not define the final deployment topology.
+The database is responsible for supporting:
 
-The initial deployment may consist of:
+- Relational consistency.
+- Referential integrity.
+- Transactional operations.
+- Persistent application records.
+- Session-related metadata.
+- File and media metadata.
 
-- One Angular frontend application.
-- One Node.js backend application.
-- A real-time capability hosted within the backend application.
-- One persistent database instance or managed database service.
+### 8.2 File and Media Data
 
-Additional independent services may be introduced when justified by scalability, reliability, or operational requirements.
+Binary files and media are stored in Object Storage.
 
-The deployment architecture will be documented separately.
+PostgreSQL stores the corresponding metadata and references.
 
-## 9. Container Diagram
+The backend coordinates operations between PostgreSQL and Object Storage.
 
-The visual container diagram is maintained as a separate draw.io source file.
+The architecture must account for possible partial failures between database and storage operations.
+
+### 8.3 Data Access Rules
+
+- The Angular Client must not access the database directly.
+- The Angular Client must not have unrestricted access to Object Storage.
+- The Backend Application controls data access.
+- Authorization must be enforced before accessing protected resources.
+- Data lifecycle requirements must be respected.
+- Sensitive information must not be exposed through unauthorized responses or storage access.
+
+## 9. Caching Strategy
+
+ECHO does not introduce a distributed caching system initially.
+
+The approved initial approach is:
+
+- PostgreSQL remains the primary persistent data store.
+- No Redis deployment is required initially.
+- No distributed cache is assumed.
+- Caching may be introduced when justified by measured performance or scalability requirements.
+
+Any future caching introduction must be evaluated against consistency, invalidation, operational complexity, and performance requirements.
+
+This strategy follows ADR-010.
+
+## 10. Security Boundaries
+
+The container architecture recognizes the following security boundaries.
+
+### 10.1 Client and Backend Boundary
+
+The Angular Client is considered an untrusted environment.
+
+The backend must independently validate requests and enforce authorization.
+
+### 10.2 Backend and Database Boundary
+
+Database access is restricted to authorized backend application components.
+
+Database credentials must be protected.
+
+### 10.3 Backend and Object Storage Boundary
+
+Object Storage access must be controlled by the backend.
+
+Storage credentials and resource access mechanisms must be protected.
+
+### 10.4 Real-Time Communication Boundary
+
+Socket.IO connections must be authenticated.
+
+Real-time events must enforce authorization and conversation membership rules.
+
+### 10.5 Authentication and Session Boundary
+
+Session credentials must be protected using the approved cookie strategy.
+
+CSRF protection and session revocation must be supported.
+
+### 10.6 Operational Boundary
+
+Access to application infrastructure and operational resources must be restricted to authorized personnel.
+
+Operational privileges must follow least-privilege principles.
+
+## 11. Scalability and Deployment Considerations
+
+The initial architecture uses a Modular Monolith with a single backend deployment unit.
+
+The following considerations apply:
+
+- The Angular Client and Backend Application are logically separate containers.
+- The Backend Application contains both REST API and Socket.IO functionality.
+- PostgreSQL provides persistent relational storage.
+- Object Storage provides file and media storage.
+- No separate real-time service is required initially.
+- No distributed cache is required initially.
+
+Future scaling decisions may introduce additional infrastructure components when justified by measured requirements.
+
+Potential future considerations include:
+
+- Multiple backend application instances.
+- Appropriate Socket.IO scaling and connection coordination.
+- Redis or another distributed coordination mechanism if required.
+- Database performance optimization.
+- Additional storage capacity and operational improvements.
+
+These possibilities do not represent approved initial infrastructure deployments.
+
+The hosting provider, deployment topology, and production infrastructure remain undecided.
+
+## 12. Architectural Decisions
+
+This container architecture reflects the following approved Architecture Decision Records:
+
+| ADR | Decision | Status |
+|---|---|---|
+| ADR-001 | Modular Monolith Architecture | Approved |
+| ADR-002 | Node.js 24 + TypeScript + Express 5 | Approved |
+| ADR-004 | REST API and OpenAPI 3.1 | Approved |
+| ADR-005 | Socket.IO for Real-Time Communication | Approved |
+| ADR-006 | HttpOnly Secure Cookies Authentication Strategy | Approved |
+| ADR-007 | Angular Signals + RxJS without NgRx initially | Approved |
+| ADR-008 | Prisma ORM | Approved |
+| ADR-009 | Object Storage + PostgreSQL Metadata | Approved |
+| ADR-010 | No Distributed Cache Initially | Approved |
+
+ADR-003 is not included in this table because the database and ORM decisions are represented separately by ADR-003 and ADR-008 in the decision documentation.
+
+## 13. Diagram Reference
+
+The Container Diagram is maintained separately using draw.io.
 
 **Diagram Source:**
 
 `docs/architecture/diagrams/container-diagram.drawio`
 
-**Diagram Format:** Native draw.io (`.drawio`).
+**Diagram Format:** Native draw.io file (`.drawio`).
 
-The diagram must illustrate:
+An exported SVG or PNG may be generated when the diagram needs to be embedded in documentation.
 
-- ECHO system boundary.
-- Web Client.
-- Backend API.
-- Real-time communication responsibility.
-- Database.
-- External services where relevant.
-- Communication relationships and protocols.
+The diagram must represent:
 
-Exported SVG or PNG files may be generated for documentation purposes.
+- Angular Client.
+- Backend Application.
+- PostgreSQL Database.
+- Object Storage.
+- Communication relationships.
+- Relevant technologies and responsibilities.
+- The distinction between ECHO application containers and supporting external systems.
 
-## 10. Architectural Considerations
+Real-time communication must be represented as a relationship between the Angular Client and Backend Application, not as a separate deployed container.
 
-The following considerations require further evaluation:
-
-1. Whether real-time functionality should remain inside the Backend API or become an independent deployment.
-2. Database technology and connection management.
-3. Authentication and session management.
-4. API versioning and request validation.
-5. Real-time message delivery guarantees.
-6. Caching requirements.
-7. Background job processing.
-8. External service integration boundaries.
-9. Deployment and scaling strategy.
-
-These items must be resolved through detailed design and Architecture Decision Records where appropriate.
-
-## 11. Related Documents
+## 14. Related Documents
 
 - `docs/architecture/architecture-overview.md`
 - `docs/architecture/system-context.md`
-- `docs/architecture/diagrams/container-diagram.drawio`
+- `docs/architecture/component-diagram.md`
+- `docs/architecture/deployment-diagram.md`
+- `docs/architecture/data-flow-diagram.md`
+- `docs/architecture/sequence-diagrams.md`
+- `docs/architecture/decisions/`
+- `docs/requirements/requirements-baseline.md`
 - `docs/requirements/functional-requirements.md`
 - `docs/requirements/non-functional-requirements.md`
 - `docs/requirements/privacy-requirements.md`
+- `docs/requirements/data-lifecycle-requirements.md`
 
-## 12. Document Governance
+## 15. Document Governance
 
-This document must be updated when container responsibilities, communication interfaces, or deployment boundaries change.
+This document must be updated whenever:
 
-Changes must remain consistent with the system architecture, requirements baseline, and relevant Architecture Decision Records.
+- Container responsibilities change.
+- A new application container is introduced.
+- Communication protocols change.
+- Database or storage architecture changes.
+- A relevant approved ADR is superseded.
+- Deployment architecture introduces significant changes to the logical container structure.
+
+The associated draw.io diagram must be updated whenever the documented container architecture changes.
+
+Any architectural change must be evaluated for its impact on security, privacy, reliability, scalability, and maintainability.
 
 **End of Document**
