@@ -1,0 +1,228 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Deployment Diagram" id="echo-deployment-diagram">
+    <mxGraphModel dx="1880" dy="1440" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1880" pageHeight="1440" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="&lt;b&gt;ECHO — Deployment Diagram&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=22;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="760" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Proposed deployment · Production-like logical topology · Draft v0.2 · Hosting provider, cloud platform &amp;amp; production infrastructure not selected" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=12;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="40" y="54" width="1240" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="doc-meta" value="&lt;b&gt;Draft — Pending Architecture Review · Version 0.2&lt;/b&gt;&lt;br&gt;Production-like logical deployment topology · hosting / cloud / production infrastructure not selected&lt;br&gt;Environments: Development · Testing · Staging · Production" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;align=right;fontSize=9.5;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="16" width="660" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="public-zone" value="&lt;b&gt;Public / User Side&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10.5px&quot;&gt;Untrusted network · end-user browser environment&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#AAB3BF;strokeWidth=2;dashed=1;dashPattern=8 5;arcSize=5;fillColor=#FCFCFD;verticalAlign=top;align=left;spacingLeft=16;spacingRight=14;spacingTop=10;fontSize=14;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="40" y="130" width="290" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="user-device" value="&lt;b&gt;User Device&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;End-user device · supported web browser&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#94A3B8;strokeWidth=2;arcSize=6;fillColor=#F3F6FA;verticalAlign=top;align=left;spacingLeft=16;spacingRight=14;spacingTop=10;fontSize=14;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="65" y="200" width="240" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="&lt;b style=&quot;font-size:13px&quot;&gt;Web Browser&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Angular Client (SPA)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Render UI &amp;amp; client-side state&lt;br&gt;HTTPS / REST API requests&lt;br&gt;Socket.IO over secure WebSocket (WSS)&lt;br&gt;&lt;br&gt;No direct PostgreSQL access&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=1.25;fontSize=11;fontColor=#1B1F24;spacing=6;strokeColor=#7EA2F0;fillColor=#EEF4FF;" vertex="1" parent="1">
+          <mxGeometry x="85" y="255" width="200" height="345" as="geometry" />
+        </mxCell>
+        <mxCell id="client-boundary-note" value="&lt;b&gt;Client-side boundary&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;Public access is limited to required application entry points. The browser never connects directly to the database or internal services.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;strokeColor=#E3B85F;strokeWidth=1.25;arcSize=10;fillColor=#FFF9EC;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacing=6;fontSize=10;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="60" y="660" width="250" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="environment" value="&lt;b&gt;ECHO Environment Boundary&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10.5px&quot;&gt;Production-like topology (Staging / Production) · hosting providers, network topology, ports &amp;amp; access policies TBD&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#7EA2F0;strokeWidth=2;arcSize=4;fillColor=#F8FBFF;verticalAlign=top;align=left;spacingLeft=18;spacingRight=16;spacingTop=10;fontSize=16;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="360" y="130" width="1100" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="web-hosting" value="&lt;b&gt;Web Client Hosting&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;Serves static Angular build artifacts · hosting provider / delivery strategy undecided&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#7EA2F0;strokeWidth=2;arcSize=6;fillColor=#F5F9FF;verticalAlign=top;align=left;spacingLeft=16;spacingRight=14;spacingTop=10;fontSize=14;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="385" y="200" width="400" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="web-assets" value="&lt;b&gt;Angular Static Build Artifacts&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;HTML · JavaScript bundles · CSS · static assets&lt;br&gt;May be served via web server, hosting platform, or CDN&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=1.25;fontSize=11;fontColor=#1B1F24;spacing=6;strokeColor=#9DB8F2;fillColor=#EAF2FF;" vertex="1" parent="1">
+          <mxGeometry x="405" y="265" width="360" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" value="&lt;b&gt;Backend Application Runtime&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;Node.js 24 · TypeScript · Express 5 · Modular Monolith&lt;br&gt;Single backend application process initially · hosting / containerization undecided&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#5FB7A3;strokeWidth=2;arcSize=6;fillColor=#F5FCFA;verticalAlign=top;align=left;spacingLeft=16;spacingRight=14;spacingTop=10;fontSize=14;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="825" y="185" width="575" height="390" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-rest" value="&lt;b&gt;REST API &amp;amp; Application Runtime&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;Express 5 · /api/v1 · authentication &amp;amp; authorization&lt;br&gt;Application workflows · business rules · Prisma ORM data access&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0F766E&quot; style=&quot;font-size:9.5px&quot;&gt;&lt;b&gt;REST API hosted in Backend Application Runtime&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=1.25;fontSize=11;fontColor=#1B1F24;spacing=6;strokeColor=#5FB7A3;fillColor=#E9F8F4;" vertex="1" parent="1">
+          <mxGeometry x="850" y="245" width="525" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-realtime" value="&lt;b&gt;Real-Time Communication Runtime&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;Socket.IO · hosted inside the Backend API process initially&lt;br&gt;Message delivery · presence updates · typing indicators · connection lifecycle&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0F766E&quot; style=&quot;font-size:9.5px&quot;&gt;&lt;b&gt;Not a separate deployment service initially&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=1.25;fontSize=11;fontColor=#1B1F24;spacing=6;strokeColor=#5FB7A3;fillColor=#E9F8F4;" vertex="1" parent="1">
+          <mxGeometry x="850" y="385" width="525" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="private-zone" value="&lt;b&gt;Private Data Zone&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;Protected network · no direct public access&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;dashed=1;dashPattern=8 5;arcSize=5;verticalAlign=top;align=left;spacingLeft=16;spacingRight=14;spacingTop=10;fontSize=15;fontColor=#1B1F24;strokeColor=#E0C07A;fillColor=#FFFCF5;" vertex="1" parent="1">
+          <mxGeometry x="805" y="630" width="615" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="database" value="&lt;b style=&quot;font-size:14px&quot;&gt;PostgreSQL Database&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;Persistent application data: accounts · profiles · interests · conversations · messages&lt;br&gt;Privacy settings · other application records&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0F766E&quot; style=&quot;font-size:9.5px&quot;&gt;&lt;b&gt;Approved database · accessed by Backend through Prisma ORM&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#B45309&quot; style=&quot;font-size:9px&quot;&gt;Hosting model / provider and final schema undecided · protected credentials &amp;amp; network controls&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;strokeColor=#D9A441;strokeWidth=1.75;fillColor=#FFF6E6;fontSize=12;fontColor=#1B1F24;spacing=7;" vertex="1" parent="1">
+          <mxGeometry x="830" y="665" width="565" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="security-card" value="&lt;b&gt;Security boundaries&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;• Public access limited to required entry points&lt;br&gt;• Database not exposed directly to end users&lt;br&gt;• Backend → DB uses protected credentials &amp;amp; network controls&lt;br&gt;• HTTPS for public traffic; authenticated / authorized WSS&lt;br&gt;• Secrets outside source control · isolated environments&lt;br&gt;• Restricted admin access · no sensitive data in logs&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;strokeColor=#E3B85F;strokeWidth=1.25;arcSize=8;fillColor=#FFF9EC;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;spacing=6;fontSize=10;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="385" y="520" width="400" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="ops-card" value="&lt;b&gt;Reliability &amp;amp; operations (production)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;• Health checks · structured logging · error monitoring&lt;br&gt;• Database backups and recovery procedures&lt;br&gt;• Deployment rollback · controlled application restarts&lt;br&gt;• Resource monitoring&lt;br&gt;• Availability targets, backup schedule, RPO &amp;amp; RTO pending&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;strokeColor=#CBD5E1;strokeWidth=1.25;arcSize=8;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;spacing=6;fontSize=10;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="385" y="690" width="400" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="external-services" value="&lt;b&gt;External Services&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10.5px&quot;&gt;Potential dependencies · inclusion &amp;amp; providers undecided&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#AAB3BF;strokeWidth=2;dashed=1;dashPattern=8 5;arcSize=5;fillColor=#FCFCFD;verticalAlign=top;align=left;spacingLeft=16;spacingRight=14;spacingTop=10;fontSize=14;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="130" width="260" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-email" value="&lt;b style=&quot;font-size:12px&quot;&gt;Email Delivery&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9.5px&quot;&gt;Potential external provider&lt;br&gt;Email delivery service&lt;br&gt;&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;Provider undecided&lt;/b&gt;&lt;/font&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 4;strokeColor=#A8B3C2;strokeWidth=1.5;arcSize=10;fillColor=#F8FAFC;fontSize=12;fontColor=#1B1F24;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1600" y="225" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-media" value="&lt;b style=&quot;font-size:12px&quot;&gt;Object Storage&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9.5px&quot;&gt;Approved binary file &amp;amp; media storage&lt;br&gt;Backend access through Object Storage adapter / HTTPS API&lt;br&gt;&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;Provider and deployment details undecided&lt;/b&gt;&lt;/font&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 4;strokeColor=#A8B3C2;strokeWidth=1.5;arcSize=10;fillColor=#F8FAFC;fontSize=12;fontColor=#1B1F24;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1600" y="357" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-monitoring" value="&lt;b style=&quot;font-size:12px&quot;&gt;Monitoring &amp;amp; Error Tracking&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9.5px&quot;&gt;Potential external provider&lt;br&gt;Telemetry · error tracking&lt;br&gt;&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;Provider undecided&lt;/b&gt;&lt;/font&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 4;strokeColor=#A8B3C2;strokeWidth=1.5;arcSize=10;fillColor=#F8FAFC;fontSize=12;fontColor=#1B1F24;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1600" y="489" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-cdn" value="&lt;b style=&quot;font-size:12px&quot;&gt;CDN&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9.5px&quot;&gt;Optional static asset delivery&lt;br&gt;Alternative / future option&lt;br&gt;&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;Approach undecided&lt;/b&gt;&lt;/font&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 4;strokeColor=#A8B3C2;strokeWidth=1.5;arcSize=10;fillColor=#F8FAFC;fontSize=12;fontColor=#1B1F24;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1600" y="621" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-note" value="&lt;b&gt;Governance note&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9.5px&quot;&gt;Email and monitoring are potential integrations. Object Storage is an approved architectural component, while its provider remains undecided. Other services are added only when supported by approved requirements / decisions.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;strokeColor=#CBD5E1;strokeWidth=1.25;arcSize=10;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacing=6;fontSize=10;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="1600" y="755" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e-browser-hosting" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.1304;exitDx=0;exitDy=0;entryX=0;entryY=0.5128;entryDx=0;entryDy=0;" edge="1" parent="1" source="browser" target="web-hosting">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-browser-rest" value="HTTPS / REST" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.4783;exitDx=0;exitDy=0;entryX=0;entryY=0.4783;entryDx=0;entryDy=0;" edge="1" parent="1" source="browser" target="backend-rest">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="420" />
+              <mxPoint x="800" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-browser-wss" value="Secure WebSocket (WSS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.6812;exitDx=0;exitDy=0;entryX=0;entryY=0.6774;entryDx=0;entryDy=0;" edge="1" parent="1" source="browser" target="backend-realtime">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-backend-database" value="PostgreSQL protocol via Prisma ORM&lt;br&gt;Protected credentials &amp;amp; network controls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=0.7565;exitY=1;exitDx=0;exitDy=0;entryX=0.7611;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="backend" target="database">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-backend-external" value="HTTPS / provider-specific&lt;br&gt;secure protocol (where applicable)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.2949;exitDx=0;exitDy=0;entryX=0;entryY=0.2297;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;strokeColor=#B45309;" edge="1" parent="1" source="backend" target="external-services">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-monitoring-telemetry" value="provider-specific&lt;br&gt;telemetry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.9205;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;strokeColor=#B45309;" edge="1" parent="1" source="ext-monitoring" target="backend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="environments-title" value="&lt;b&gt;Proposed deployment environments&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=14;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="40" y="892" width="620" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="environments-note" value="Production and non-production environments must be isolated · each environment has its own configuration, credentials, PostgreSQL database and storage resources as appropriate" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;align=right;fontSize=10.5;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="700" y="892" width="1140" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="env-development" value="&lt;b style=&quot;font-size:13.5px&quot;&gt;Development&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#2563EB&quot; style=&quot;font-size:9px&quot;&gt;&lt;b&gt;LOCAL / NON-PRODUCTION&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;• Local Angular development server · local Node.js API server&lt;br&gt;• Development database or isolated development database&lt;br&gt;• Environment variables · non-production accounts &amp;amp; data&lt;br&gt;• Feature implementation · debugging · developer testing&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#CBD5E1;strokeWidth=1.25;fillColor=#F9FAFB;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;spacing=7;fontSize=10;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="40" y="925" width="435" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="env-testing" value="&lt;b style=&quot;font-size:13.5px&quot;&gt;Testing&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#0F766E&quot; style=&quot;font-size:9px&quot;&gt;&lt;b&gt;ISOLATED&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;• Isolated test configuration · automated test execution&lt;br&gt;• Dedicated test database or disposable database instances&lt;br&gt;• Integration testing · API verification · regression testing&lt;br&gt;• No dependency on production user data&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#CBD5E1;strokeWidth=1.25;fillColor=#F9FAFB;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;spacing=7;fontSize=10;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="495" y="925" width="435" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="env-staging" value="&lt;b style=&quot;font-size:13.5px&quot;&gt;Staging&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#475569&quot; style=&quot;font-size:9px&quot;&gt;&lt;b&gt;PRODUCTION-LIKE&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;• Production-like architecture · separate credentials &amp;amp; data&lt;br&gt;• Validate release candidates and deployment procedures&lt;br&gt;• End-to-end verification · production-like configuration&lt;br&gt;• Controlled access · verification before production release&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#CBD5E1;strokeWidth=1.25;fillColor=#F9FAFB;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;spacing=7;fontSize=10;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="950" y="925" width="435" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="env-production" value="&lt;b style=&quot;font-size:13.5px&quot;&gt;Production&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#1D4ED8&quot; style=&quot;font-size:9px&quot;&gt;&lt;b&gt;LIVE ENVIRONMENT&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:10px&quot;&gt;• Serves real ECHO users · stores production application data&lt;br&gt;• Secure configuration · production database&lt;br&gt;• Monitoring, logging, health checks, backups &amp;amp; recovery&lt;br&gt;• Restricted administrative access · reliable communication&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#7EA2F0;strokeWidth=1.75;fillColor=#F5F9FF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;spacing=7;fontSize=10;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="1405" y="925" width="435" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="release-flow" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#CBD5E1;strokeWidth=1.25;fillColor=#F8FAFC;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1110" width="1800" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="release-title" value="&lt;b&gt;Proposed deployment &amp;amp; release flow&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=12.5;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1118" width="520" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="release-note" value="CI/CD platform &amp;amp; deployment automation strategy undecided · staging verified before approved production release" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;align=right;fontSize=10;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="1118" width="720" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="step-1" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;1 · Commit changes&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;developer changes to repository&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="step-2" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;2 · Automated checks&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;executed automatically&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="266" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="step-3" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;3 · Build application&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;prepare application build&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="462" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="step-4" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;4 · Automated tests&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;automated test suite&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="658" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="step-5" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;5 · Prepare artifacts&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;release build artifacts&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="854" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="step-6" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;6 · Deploy to staging&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;release candidate&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="step-7" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;7 · Staging verification&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;end-to-end validation&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1246" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="step-8" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;8 · Approve &amp;amp; deploy production&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;approved release&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1442" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="step-9" value="&lt;b style=&quot;font-size:10.5px&quot;&gt;9 · Monitor health &amp;amp; metrics&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:9px&quot;&gt;operational visibility&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;strokeColor=#9DB8F2;strokeWidth=1.25;fillColor=#FFFFFF;fontSize=9.5;fontColor=#1B1F24;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1638" y="1150" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e-step-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1.25;endSize=6;" edge="1" parent="1" source="step-1" target="step-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-step-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1.25;endSize=6;" edge="1" parent="1" source="step-2" target="step-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-step-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1.25;endSize=6;" edge="1" parent="1" source="step-3" target="step-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-step-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1.25;endSize=6;" edge="1" parent="1" source="step-4" target="step-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-step-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1.25;endSize=6;" edge="1" parent="1" source="step-5" target="step-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-step-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1.25;endSize=6;" edge="1" parent="1" source="step-6" target="step-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-step-7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1.25;endSize=6;" edge="1" parent="1" source="step-7" target="step-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-step-8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1.25;endSize=6;" edge="1" parent="1" source="step-8" target="step-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-card" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#CBD5E1;strokeWidth=1.25;fillColor=#F8FAFC;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1260" width="500" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="decisions-card" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#CBD5E1;strokeWidth=1.25;fillColor=#F8FAFC;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1260" width="660" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="future-card" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;strokeColor=#CBD5E1;strokeWidth=1.25;fillColor=#F8FAFC;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="1260" width="600" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-title" value="&lt;b&gt;Legend &amp;amp; notes&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="58" y="1268" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-solid" value="" style="edgeStyle=none;html=1;rounded=0;strokeColor=#64748B;strokeWidth=1.5;endArrow=blockThin;endFill=1;endSize=6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="62" y="1312" as="sourcePoint" />
+            <mxPoint x="108" y="1312" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-solid-text" value="expected secure communication path" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=10;fontColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="116" y="1303" width="360" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-dashed" value="" style="edgeStyle=none;html=1;rounded=0;strokeColor=#B45309;strokeWidth=1.5;endArrow=blockThin;endFill=1;endSize=6;dashed=1;dashPattern=5 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="62" y="1340" as="sourcePoint" />
+            <mxPoint x="108" y="1340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-dashed-text" value="potential / optional external integration (undecided)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=10;fontColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="116" y="1331" width="400" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-note" value="&lt;b&gt;Configuration &amp;amp; secrets:&lt;/b&gt; each environment has its own runtime env, app port, database settings, auth config, external credentials, logging &amp;amp; CORS. Sensitive values are never committed to Git." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=9.5;fontColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="58" y="1356" width="464" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="decisions-title" value="&lt;b&gt;Open deployment decisions&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="578" y="1268" width="350" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="decisions-text" value="Hosting provider &amp;amp; deployment platform · containerization strategy · web client hosting approach&lt;br&gt;Backend runtime hosting approach · PostgreSQL hosting model / provider · Object Storage provider&lt;br&gt;Reverse proxy &amp;amp; load balancing · CI/CD platform · secrets management&lt;br&gt;Monitoring / logging providers · backup &amp;amp; disaster recovery · availability targets · domain, DNS &amp;amp; TLS management&lt;br&gt;&lt;i&gt;PostgreSQL, Prisma and Object Storage technology choices are approved; provider / hosting details remain open.&lt;/i&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=9.5;fontColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="578" y="1290" width="624" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="future-title" value="&lt;b&gt;Future scalability options&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#6B7280&quot; style=&quot;font-size:9.5px&quot;&gt;not initial requirements&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="1">
+          <mxGeometry x="1258" y="1268" width="500" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="future-text" value="Multiple Backend API instances · load balancing&lt;br&gt;Dedicated real-time infrastructure · background job processing&lt;br&gt;Database optimization &amp;amp; scaling · caching infrastructure&lt;br&gt;CDN-based static asset delivery&lt;br&gt;&lt;i&gt;Initial deployment avoids unnecessary infrastructure complexity.&lt;/i&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#1B1F24;fontSize=9.5;fontColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="1258" y="1290" width="564" height="100" as="geometry" />
+        </mxCell>
+
+      <mxCell id="e-backend-object-storage" value="HTTPS / Object Storage API&lt;br&gt;via storage adapter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.75;fontSize=9.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;endSize=7;exitX=1;exitY=0.78;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="backend" target="ext-media" /></root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
