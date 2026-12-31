@@ -1,7 +1,7 @@
 # ECHO — Sequence Diagrams
 
-**Document Status:** Draft  
-**Version:** 0.1  
+**Document Status:** Draft — Pending Architecture Review  
+**Version:** 0.2  
 **Diagram Type:** UML Sequence Diagrams  
 **Diagram Source:** `docs/architecture/diagrams/sequence-diagrams.drawio`  
 **Diagram Tool:** draw.io (diagrams.net)
@@ -10,386 +10,341 @@
 
 ## 1. Purpose
 
-This document describes the interactions between ECHO system components over time.
+This document describes the time-ordered interactions between the ECHO client, the Modular Monolith backend, domain/application components, persistence infrastructure, and external storage capabilities.
 
-It provides a sequence-oriented view of the main application workflows and clarifies how clients, backend components, infrastructure, and external services collaborate.
-
-The diagrams are intended to support:
-
-- Architecture validation.
-- API design.
-- Backend implementation.
-- Real-time communication design.
-- Security and authorization reviews.
-- Integration testing.
+It supports architecture validation, API and real-time design, security review, implementation planning, and integration testing. The diagrams describe logical responsibilities; they do not imply that each participant is a separately deployed service.
 
 ## 2. Scope
 
-The initial sequence diagrams cover:
+Version 0.2 covers:
 
 1. User Registration.
-2. User Login.
-3. Profile Update.
-4. Interest Management.
-5. User Discovery.
-6. Conversation Creation.
-7. Message Sending.
-8. Real-Time Message Delivery.
-9. Presence Management.
-10. Account Deletion.
+2. User Login and Session Establishment.
+3. Access Token Validation and Refresh Token Rotation.
+4. Logout and Session Revocation.
+5. Profile Update.
+6. Interest Management.
+7. User Discovery.
+8. Conversation Creation.
+9. Message Sending and Persistence.
+10. Real-Time Message Delivery.
+11. Presence Management.
+12. File and Media Upload/Download.
+13. Account Deletion.
+14. Authorization Failure.
 
-These represent logical workflows. Exact API endpoints, event names, payloads, and infrastructure technologies remain subject to detailed design.
+Exact endpoint paths, Socket.IO event names, payload schemas, token lifetimes, delivery guarantees, and provider-specific details remain governed by their respective API and detailed-design documents.
 
-## 3. Participants
-
-The following logical participants may appear across the diagrams:
+## 3. Architecture Context and Participants
 
 | Participant | Responsibility |
 |---|---|
-| User | Initiates application actions |
-| Angular Client | Handles client-side interaction |
-| API Routes | Routes incoming HTTP requests |
-| Middleware | Applies cross-cutting request checks |
-| Controller | Coordinates HTTP request handling |
-| Application Service | Executes application use cases |
-| Domain Logic | Enforces business rules |
-| Repository | Provides data access abstraction |
-| Database | Stores persistent application data |
-| Real-Time Component | Handles real-time communication |
-| External Provider | Provides an approved external capability |
+| User | Initiates an application action |
+| Angular Client | Renders UI and calls REST APIs or connects through Socket.IO |
+| Express API / Socket.IO | HTTP and real-time entry points within the same backend deployment unit |
+| Middleware | Authentication, CSRF, rate limiting, request validation, and other cross-cutting checks |
+| Controller / Event Handler | Adapts HTTP requests or Socket.IO events to application use cases |
+| Application Service | Orchestrates a use case |
+| Domain Logic | Enforces domain invariants and business rules |
+| Repository / Prisma | Implements persistence access through application-owned abstractions |
+| PostgreSQL | Stores persistent application data, including account, session, conversation, message, and media metadata |
+| Object Storage | Stores file and media binary objects |
+| Transient State | Backend-managed short-lived state, including presence/typing-related state where required |
+| Monitoring Provider | Optional approved operational telemetry destination; provider is not selected |
 
-These participants are logical components and do not necessarily represent separate services or processes.
+**Deployment interpretation:** Express REST handling and Socket.IO are part of the same Node.js 24 / TypeScript / Express 5 Modular Monolith deployment unit. They are logical entry points, not separate microservices.
 
 ## 4. User Registration
 
-### 4.1 Scenario
+### 4.1 Main Flow
 
-A guest creates a new ECHO account.
+1. The user submits registration details from the Angular Client.
+2. The client sends an HTTPS REST request.
+3. Middleware applies request parsing, validation, rate limiting, and applicable security checks.
+4. The controller invokes the registration use case.
+5. The application service applies registration policy and asks domain logic to enforce eligibility, including the 18+ rule.
+6. The repository checks relevant uniqueness constraints and persists the account through Prisma.
+7. Password credentials are hashed using the approved Argon2id approach before persistence.
+8. The backend returns a safe registration result.
 
-### 4.2 Main Flow
-
-1. User submits registration information.
-2. Angular Client sends the registration request.
-3. API Routes forward the request to the appropriate controller.
-4. Request validation checks the submitted data.
-5. Authentication Service processes registration.
-6. Domain rules validate account eligibility.
-7. Repository checks for conflicting account information.
-8. Credentials are securely hashed.
-9. Repository persists the new account.
-10. The backend returns the registration result.
-
-### 4.3 Alternative Flows
+### 4.2 Alternative Flows
 
 - Invalid input: return a validation error.
-- Existing account: return an appropriate conflict response.
-- Account eligibility failure: reject registration.
+- Existing account or uniqueness conflict: return an appropriate conflict response without leaking sensitive account information.
+- Eligibility failure: reject registration.
 - Persistence failure: return a safe server error.
 
-### 4.4 Security Considerations
+### 4.3 Security Notes
 
-- Registration must enforce the 18+ eligibility rule.
-- Passwords must never be stored in plaintext.
-- Sensitive registration information must not appear in logs.
-- Server-side validation is mandatory.
+Passwords are never stored in plaintext. Sensitive registration values and credentials must not be written to logs. Server-side validation and the approved security controls are mandatory.
 
-## 5. User Login
+## 5. User Login and Session Establishment
 
-### 5.1 Scenario
+### 5.1 Main Flow
 
-An existing user authenticates with ECHO.
+1. The user submits credentials from the Angular Client over HTTPS.
+2. Middleware validates request structure and applies applicable rate limits and CSRF policy.
+3. The authentication use case retrieves the account through the repository.
+4. Authentication logic verifies the password hash using Argon2id.
+5. The backend creates a session and issues a short-lived JWT access token and an opaque refresh token.
+6. The refresh token is stored as a hash in PostgreSQL; the raw refresh token is not persisted.
+7. Tokens are delivered using the approved HttpOnly, Secure cookie strategy, with cookie attributes and CSRF protections applied as required.
+8. The client receives a safe authentication response that does not expose token values in response JSON.
 
-### 5.2 Main Flow
+### 5.2 Alternative Flows
 
-1. User submits login credentials.
-2. Angular Client sends the authentication request.
-3. API validates the request structure.
-4. Authentication Service retrieves the account.
-5. Credential verification is performed.
-6. Authentication infrastructure establishes the selected session or token.
-7. The backend returns the authentication result.
+- Invalid credentials: reject authentication with a non-enumerating response.
+- Restricted or ineligible account: apply the relevant account policy.
+- Session persistence failure: do not report successful login; return a safe server error.
+- Rate limit exceeded: reject according to the API error contract.
 
-### 5.3 Alternative Flows
+## 6. Access Token Validation and Refresh Token Rotation
 
-- Invalid credentials: reject authentication.
-- Ineligible or restricted account: apply the relevant account policy.
-- Authentication infrastructure failure: return a safe server error.
+### 6.1 Protected Request
 
-### 5.4 Security Considerations
+1. Angular sends an HTTPS request with the applicable authentication cookie.
+2. Authentication middleware validates the access JWT, including signature and required claims.
+3. Authorization checks resolve the authenticated principal and required permissions.
+4. The request proceeds to the controller and application service.
+5. The use case accesses data through repositories/Prisma as needed.
+6. The backend returns the requested result.
 
-- Authentication failures should not disclose sensitive account details.
-- Appropriate rate limiting should be applied.
-- Session or token handling must follow the approved authentication design.
+### 6.2 Refresh Flow
 
-## 6. Profile Update
-
-### 6.1 Scenario
-
-An authenticated user updates their profile.
-
-### 6.2 Main Flow
-
-1. User edits profile information.
-2. Angular Client sends an update request.
-3. Authentication middleware verifies the request identity.
-4. Controller forwards the request to User Service.
-5. User Service validates ownership and applicable business rules.
-6. Repository retrieves the existing profile.
-7. Approved changes are persisted.
-8. Updated profile information is returned.
+1. When the access token is expired or otherwise unusable, the client requests token refresh using the refresh cookie.
+2. Middleware applies CSRF and request security checks.
+3. Authentication logic hashes/identifies the presented opaque refresh token and looks up its stored hash/session record in PostgreSQL.
+4. The backend validates the token's status, expiry, and session state.
+5. The current refresh token is invalidated and a replacement opaque refresh token is issued (rotation).
+6. The replacement token hash is persisted in PostgreSQL and the new access/refresh cookies are set.
+7. The backend returns a safe refresh result.
 
 ### 6.3 Alternative Flows
 
-- Invalid profile data: return validation error.
-- Unauthorized modification: reject the request.
-- User not found: return not found.
-- Persistence failure: return safe server error.
+- Missing, expired, revoked, or invalid refresh token: reject refresh and clear/expire relevant cookies according to the authentication contract.
+- Reuse of a rotated/revoked refresh token: apply the approved token-reuse response and session-revocation policy.
+- Persistence failure during rotation: fail safely; do not issue a token whose state was not successfully persisted.
 
-## 7. Interest Management
+### 6.4 Design Notes
 
-### 7.1 Scenario
+Access-token lifetime, refresh-token lifetime, absolute/idle session limits, and exact reuse-detection policy remain detailed-design parameters and are not fixed by this diagram.
 
-An authenticated user updates their selected interests.
+## 7. Logout and Session Revocation
 
-### 7.2 Main Flow
+### 7.1 Main Flow
 
-1. User selects interests.
-2. Angular Client submits the selection.
-3. Authentication middleware verifies identity.
-4. Interest Service validates the selection.
-5. Domain rules enforce the maximum of ten interests.
-6. Repository persists the approved selection.
-7. Updated interest information is returned.
+1. The user requests logout from the Angular Client.
+2. The client sends an HTTPS request with the session cookies and required CSRF protection.
+3. Middleware authenticates the request/session.
+4. The logout use case identifies the active session.
+5. Authentication infrastructure revokes the refresh-token/session record in PostgreSQL.
+6. The backend clears or expires the authentication cookies.
+7. The client receives a logout result and clears local authenticated state.
 
-### 7.3 Alternative Flows
+### 7.2 Alternative Flows
 
-- More than ten interests: reject the selection.
-- Invalid or unavailable interest: return validation error.
-- Unauthorized operation: reject the request.
+- Session already revoked or expired: handle idempotently according to the API contract.
+- Session persistence failure: return a safe error and do not claim server-side revocation succeeded.
+- Missing/invalid session: clear client cookies where appropriate and return the contract-defined result.
 
-## 8. User Discovery
+## 8. Profile Update
 
-### 8.1 Scenario
+1. The user edits profile information.
+2. Angular sends an HTTPS request.
+3. Middleware authenticates the access token and applies CSRF protection where required.
+4. The controller invokes the profile use case.
+5. The application service checks ownership and applicable business rules.
+6. Domain logic validates permitted state changes.
+7. The repository reads and updates the profile through Prisma/PostgreSQL.
+8. The backend returns the updated, appropriately filtered profile representation.
 
-A user requests discovery results based on shared interests.
+Alternative flows: invalid profile data returns a validation error; unauthorized modification is rejected; a missing user returns not found where disclosure is appropriate; persistence failure returns a safe server error.
 
-### 8.2 Main Flow
+## 9. Interest Management
 
-1. User opens discovery.
-2. Angular Client submits a discovery request.
-3. Backend verifies authentication.
-4. Discovery Service retrieves the user's interests and preferences.
-5. Matching logic identifies eligible candidates.
-6. At least one shared interest is required.
-7. Language filtering is applied only if enabled.
-8. Privacy and visibility restrictions are evaluated.
-9. Eligible discovery results are returned.
+1. The user selects interests in Angular.
+2. Angular sends the selection over HTTPS.
+3. Middleware authenticates the user.
+4. The interest-management use case validates the selected identifiers.
+5. Domain logic enforces the maximum of ten interests.
+6. The repository persists the approved selection through Prisma/PostgreSQL.
+7. The updated interest information is returned.
 
-### 8.3 Alternative Flows
+Alternative flows: more than ten interests, invalid/unavailable interests, unauthorized operations, and persistence failures are rejected using the API error contract.
 
-- No eligible candidates: return an empty result.
-- User has no qualifying interests: apply the defined discovery eligibility behavior.
-- Language filter enabled: restrict candidates according to the selected language criteria.
-- Unauthorized or restricted account: reject the operation.
+## 10. User Discovery
 
-### 8.4 Business Rules
+1. The user opens discovery in Angular.
+2. Angular sends an authenticated HTTPS request with applicable discovery preferences.
+3. Middleware authenticates the request.
+4. The discovery use case retrieves the user's interests and preferences.
+5. Matching logic identifies candidates with at least one shared interest.
+6. The optional language filter is applied only when enabled.
+7. Privacy, visibility, eligibility, and exclusion rules are evaluated server-side.
+8. Eligible results are returned using the API's agreed pagination strategy.
 
-- Maximum ten interests per user.
-- At least one shared interest is required.
-- Language filter is optional.
-- No age matching filter is applied.
+Business rules: maximum ten interests; at least one shared interest; optional language filter; no age-matching filter; backend-enforced privacy and visibility. No eligible candidates returns an empty result. Discovery eligibility behavior for users without qualifying interests remains governed by product requirements.
 
-## 9. Conversation Creation
+## 11. Conversation Creation
 
-### 9.1 Scenario
+1. An authenticated user selects an eligible target user.
+2. Angular sends an HTTPS conversation-creation request.
+3. Middleware authenticates the requester.
+4. The conversation use case evaluates participant eligibility and authorization.
+5. Domain logic validates conversation invariants.
+6. The repository checks for an existing conversation according to the conversation policy.
+7. The repository creates or retrieves the conversation using PostgreSQL/Prisma.
+8. The backend returns the conversation result.
 
-An authenticated user initiates a conversation with another eligible user.
+Invalid participants and restricted access are rejected. Concurrent creation consistency is enforced through database constraints/transactional behavior as defined in detailed design. The exact uniqueness and duplicate-conversation policy remain open.
 
-### 9.2 Main Flow
+## 12. Message Sending and Persistence
 
-1. User initiates a conversation.
-2. Angular Client sends the request.
-3. Backend verifies authentication.
-4. Conversation Service evaluates participant eligibility.
-5. Authorization rules are checked.
-6. Repository checks for an existing conversation when required by the conversation policy.
-7. Conversation is created or an existing conversation is returned according to the approved policy.
-8. Result is returned to the client.
+1. The sender submits a message from Angular.
+2. The client sends the message using the communication operation defined by the API contract. The design supports REST/HTTPS and Socket.IO/WSS entry points; the final operation-to-channel mapping must be consistent across API documentation and implementation.
+3. The backend authenticates the sender and validates the request.
+4. The messaging use case verifies conversation membership and send permission.
+5. Domain logic validates message eligibility and applicable constraints.
+6. The repository persists the message through Prisma/PostgreSQL.
+7. Only after successful persistence does the backend produce the accepted/persisted result.
+8. The backend coordinates subsequent recipient delivery through the real-time flow described in Section 13.
 
-### 9.3 Alternative Flows
+Alternative flows: invalid messages, unauthorized access, missing conversations, and persistence failures are rejected. Recipient unavailability does not undo successful persistence; the message remains available through the approved retrieval mechanism.
 
-- Invalid participant: reject the request.
-- Restricted access: return forbidden.
-- Existing conversation: apply the approved duplicate-handling policy.
-- Persistence failure: return safe server error.
+### 12.1 Distinct Message Semantics
 
-## 10. Message Sending
+- **Accepted/persisted:** the backend has successfully stored the message.
+- **Delivered:** the message has been sent to the recipient's active connection according to the eventual delivery contract.
+- **Read/seen:** the recipient has acknowledged viewing the message, if supported by the product/API contract.
 
-### 10.1 Scenario
+These states are not interchangeable. This document does not assert exactly-once delivery, guaranteed delivery, or a specific retry policy.
 
-An authenticated participant sends a message in an existing conversation.
+### 12.2 Open Detailed-Design Items
 
-### 10.2 Main Flow
+Message identifiers, ordering, idempotency/duplicate handling, acknowledgement semantics, retry policy, offline synchronization, and status transitions must be defined in messaging/API design.
 
-1. Sender submits a message.
-2. Angular Client sends the message through the selected communication channel.
-3. Backend authenticates the sender.
-4. Conversation access is verified.
-5. Message Service validates the message.
-6. Domain rules evaluate message eligibility.
-7. Repository persists the message.
-8. Backend coordinates message delivery.
-9. Sender receives an appropriate acknowledgment.
+## 13. Real-Time Message Delivery
 
-### 10.3 Alternative Flows
+1. A message has been persisted successfully.
+2. The backend coordinates a message-delivery event through Socket.IO within the same backend deployment unit.
+3. The Socket.IO layer resolves active recipient connections associated with the authenticated recipient.
+4. The backend verifies that the recipient is authorized to receive the conversation event.
+5. If connected, the event is emitted over WSS.
+6. The recipient Angular Client processes the event and updates the conversation UI.
+7. Any delivery acknowledgement or status transition follows the separately approved messaging contract.
+
+If the recipient is disconnected, the persisted message remains retrievable through the approved conversation-history API. Reconnect synchronization, retry behavior, multi-device fan-out, and delivery guarantees remain detailed-design decisions.
+
+Socket.IO is approved (ADR-005), but it is not a separately deployed Real-Time Gateway. Redis-based cross-instance coordination is not assumed.
 
-- Invalid message: reject it.
-- Unauthorized conversation access: reject it.
-- Missing conversation: return not found.
-- Persistence failure: return a safe error.
-- Recipient unavailable: apply the defined delivery policy.
-
-### 10.4 Design Considerations
-
-The final design must define:
-
-- Message identifiers.
-- Message ordering.
-- Duplicate request handling.
-- Delivery acknowledgment.
-- Retry behavior.
-- Offline recipient handling.
-- Message status transitions.
-
-These details must be aligned with the messaging requirements and API contracts.
-
-## 11. Real-Time Message Delivery
-
-### 11.1 Scenario
-
-A persisted message is delivered to an authorized recipient through a real-time connection.
-
-### 11.2 Main Flow
-
-1. Sender's message is accepted by the backend.
-2. Message is persisted successfully.
-3. Backend generates or coordinates a delivery event.
-4. Real-Time Component identifies authorized recipient connections.
-5. Recipient receives the event if connected.
-6. Delivery state is updated according to the approved delivery semantics.
-
-### 11.3 Alternative Flows
-
-- Recipient disconnected: message remains available through the approved persistence and retrieval mechanism.
-- Connection interrupted: client reconnects and follows the approved synchronization strategy.
-- Delivery fails: retry or recovery behavior follows the messaging design.
-- Unauthorized recipient: event must not be delivered.
-
-## 12. Presence Management
-
-### 12.1 Scenario
-
-A user's online or offline state changes.
-
-### 12.2 Main Flow
-
-1. User opens or closes an application connection.
-2. Real-Time Component receives the connection lifecycle event.
-3. Connection identity is verified.
-4. Presence Service evaluates the user's current connection state.
-5. Presence state is updated.
-6. Visibility rules are applied.
-7. Authorized subscribers receive the appropriate presence event.
-
-### 12.3 Alternative Flows
-
-- Connection lost unexpectedly: stale connection cleanup is triggered.
-- Multiple active connections: aggregate presence state is evaluated.
-- User privacy settings restrict visibility: unauthorized updates are suppressed.
-
-### 12.4 Design Considerations
-
-The final design must define:
-
-- Multiple-device behavior.
-- Heartbeat or connection health strategy.
-- Presence expiration.
-- Last-seen semantics.
-- Privacy and visibility behavior.
-
-## 13. Account Deletion
-
-### 13.1 Scenario
-
-An authenticated user requests account deletion.
-
-### 13.2 Main Flow
-
-1. User initiates account deletion.
-2. Angular Client sends the deletion request.
-3. Backend verifies identity.
-4. Backend applies the approved deletion authorization and confirmation policy.
-5. Application Service initiates the account deletion workflow.
-6. Related data is processed according to approved lifecycle rules.
-7. Authentication sessions or tokens are invalidated as required.
-8. Backend returns the deletion request result.
-
-### 13.3 Alternative Flows
-
-- Unauthorized request: reject it.
-- Account not found: return the appropriate response.
-- Deletion partially fails: apply the approved recovery and consistency strategy.
-- Data subject to retention requirements: handle it according to applicable legal and retention rules.
-
-### 13.4 Design Considerations
-
-The deletion process must be aligned with:
-
-- Data lifecycle requirements.
-- Privacy requirements.
-- Backup retention.
-- Audit requirements.
-- External provider data handling.
-
-## 14. Diagram Organization
-
-The visual sequence diagrams will be maintained in:
-
-`docs/architecture/diagrams/sequence-diagrams.drawio`
-
-Recommended organization:
-
-- Page 1: Registration and Login.
-- Page 2: Profile and Interest Management.
-- Page 3: User Discovery.
-- Page 4: Conversation Creation.
-- Page 5: Message Sending and Delivery.
-- Page 6: Presence Management.
-- Page 7: Account Deletion.
-
-Each diagram should clearly identify:
-
-- Participants.
-- Lifelines.
-- Requests and responses.
-- Synchronous and asynchronous interactions.
-- Alternative and failure paths.
-- Relevant trust boundaries.
-
-## 15. Design Constraints
-
-The sequence diagrams must not imply unapproved implementation decisions.
-
-In particular:
-
-- Real-time communication is not yet tied to a final technology.
-- Database technology is not yet selected.
-- Authentication mechanism is not yet finalized.
-- External providers are not mandatory unless approved.
-- Real-Time Component may remain part of the Backend API process.
-- Exact API paths and event names will be defined in API design documents.
-
-## 16. Related Documents
+## 14. Presence Management
+
+1. An authenticated Angular Client establishes or closes a Socket.IO connection.
+2. The Socket.IO lifecycle handler validates the session identity.
+3. The presence use case evaluates the user's active connection state.
+4. Backend-managed transient state is updated.
+5. Presence visibility and privacy rules are applied.
+6. Authorized subscribers receive the appropriate event over Socket.IO/WSS.
+
+Unexpected disconnects trigger stale-connection cleanup. Multiple-connection aggregation, heartbeat, expiry, last-seen semantics, and multi-instance coordination remain open. No distributed cache is assumed initially (ADR-010); Redis is not a baseline dependency.
+
+## 15. File and Media Upload/Download
+
+### 15.1 Upload
+
+1. An authenticated user requests permission to upload a file/media object.
+2. Angular sends an HTTPS request.
+3. Middleware authenticates and applies authorization, validation, and applicable size/type restrictions.
+4. The media use case validates ownership and target-resource context.
+5. The backend coordinates the approved Object Storage upload mechanism.
+6. The binary object is uploaded to Object Storage using the selected secure transfer approach.
+7. File metadata, ownership, and object reference are persisted in PostgreSQL through Prisma.
+8. The backend returns the authorized media metadata/result.
+
+### 15.2 Download
+
+1. An authenticated user requests access to a media object.
+2. The backend authenticates and evaluates authorization/visibility.
+3. The backend retrieves metadata and ownership/reference information from PostgreSQL.
+4. If authorized, the backend provides access through the approved Object Storage delivery mechanism.
+5. The client retrieves the object using the authorized mechanism.
+
+Object Storage holds binary content; PostgreSQL holds metadata and ownership/reference information (ADR-009). Provider selection, direct-upload versus backend-proxied transfer, signed-access strategy, scanning, size limits, and orphan cleanup remain open. If object upload succeeds but metadata persistence fails, a defined cleanup/reconciliation strategy is required; the operation must not be reported as fully complete.
+
+## 16. Account Deletion
+
+1. An authenticated user initiates deletion through Angular.
+2. Angular sends an HTTPS request with required authentication and CSRF protections.
+3. Middleware authenticates and applies the approved confirmation/authorization policy.
+4. The deletion use case evaluates privacy and data-lifecycle requirements.
+5. The backend processes account-related records and relationships in PostgreSQL according to the approved deletion policy.
+6. Associated Object Storage objects are scheduled for or processed through the defined deletion workflow.
+7. Authentication sessions and refresh-token records are revoked/invalidated as required.
+8. The backend returns the deletion result or workflow status defined by the API contract.
+
+Partial failure across PostgreSQL and Object Storage requires a documented retry/reconciliation workflow; no cross-system atomic transaction is implied. Retention exceptions, deletion states, asynchronous processing, and recovery semantics remain detailed-design items.
+
+## 17. Authorization Failure
+
+1. A user requests a protected resource or attempts an operation.
+2. Middleware validates authentication/session state.
+3. The application service evaluates resource-level authorization and ownership.
+4. If authorization fails, processing stops before protected data is returned or mutated.
+5. The backend returns the standardized safe authorization error response.
+6. Security-relevant information is logged without exposing credentials, tokens, message content, or unnecessary personal data.
+
+Missing/invalid authentication returns the contract-defined unauthenticated response; authenticated but unauthorized access returns the contract-defined forbidden response. Sensitive resource-existence disclosure follows the API policy. Unauthorized Socket.IO events are rejected without emitting protected data.
+
+## 18. Diagram Organization
+
+The visual source is maintained at `docs/architecture/diagrams/sequence-diagrams.drawio`.
+
+The v0.2 Draw.io file contains these pages:
+
+1. Registration
+2. Login & Session
+3. Token Refresh & Rotation
+4. Logout & Revocation
+5. Profile & Interests
+6. Discovery
+7. Conversation Creation
+8. Message Persistence
+9. Real-Time Delivery
+10. Presence
+11. Media Upload & Download
+12. Account Deletion
+13. Authorization Failure
+
+Each page identifies participants, lifelines, request/response direction, and synchronous/asynchronous interactions. The diagrams are logical architecture views; detailed alternative branches may be expanded as API contracts are finalized.
+
+## 19. Design Constraints and Open Decisions
+
+### 19.1 Approved Decisions Reflected
+
+- Modular Monolith; one backend deployment unit.
+- Node.js 24, TypeScript, Express 5.
+- REST/JSON API over HTTPS.
+- Socket.IO for real-time communication over WSS.
+- PostgreSQL as the relational database.
+- Prisma as ORM/data-access technology.
+- HttpOnly Secure Cookies, short-lived JWT access tokens, opaque refresh tokens with rotation, and hashed refresh-token persistence.
+- Argon2id password hashing.
+- Angular Standalone Components with Signals and RxJS; no NgRx initially.
+- Object Storage for binary media and PostgreSQL for metadata.
+- No distributed cache initially; Redis is not assumed.
+
+### 19.2 Open Detailed-Design Decisions
+
+- Access/refresh token lifetimes, session limits, and refresh-token reuse response.
+- Exact API paths, request/response schemas, Socket.IO event names, and channel mapping for message operations.
+- Message idempotency, ordering, delivery/read acknowledgements, retry, and offline synchronization guarantees.
+- Conversation uniqueness and duplicate-creation policy.
+- Presence storage mechanism, heartbeat, expiry, last-seen semantics, multi-device behavior, and multi-instance coordination.
+- Object Storage provider, upload/download mechanism, signed-access strategy, scanning, and orphan cleanup.
+- Account deletion workflow, retention exceptions, asynchronous processing, and cross-system reconciliation.
+- Monitoring/telemetry provider and operational delivery policy.
+
+## 20. Related Documents
 
 - `docs/architecture/architecture-overview.md`
 - `docs/architecture/system-context.md`
@@ -397,11 +352,13 @@ In particular:
 - `docs/architecture/component-diagram.md`
 - `docs/architecture/deployment-diagram.md`
 - `docs/architecture/data-flow-diagram.md`
+- `docs/architecture/decisions/`
 - `docs/requirements/functional-requirements.md`
 - `docs/requirements/business-rules.md`
 - `docs/requirements/privacy-requirements.md`
 - `docs/requirements/data-lifecycle-requirements.md`
 - `docs/requirements/acceptance-criteria.md`
+- `docs/api/`
 
 ---
 
