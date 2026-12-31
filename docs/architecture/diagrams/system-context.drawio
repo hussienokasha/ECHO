@@ -1,6 +1,6 @@
-<mxfile host="app.diagrams.net">
-  <diagram name="Page-1" id="sF0fcdff4jsqgcydnF0u">
-    <mxGraphModel dx="1294" dy="837" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+<mxfile host="app.diagrams.net" pages="2">
+  <diagram name="System Context Diagram" id="sF0fcdff4jsqgcydnF0u">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -82,6 +82,37 @@
         </mxCell>
         <mxCell id="UJumfaphHdNmQ0CfGyHO-11" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="Stores and retrieves files and media" vertex="1">
           <mxGeometry height="30" width="60" x="310" y="590" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="6zw2FYksaHuIiB6FQbtw" name="Container Diagram">
+    <mxGraphModel dx="1294" dy="1237" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="rpJs8QzcGQpJJ_Gk9kLv-1" parent="1" style="swimlane;swimlaneCorners=1;startSize=0;strokeColor=#D5DAE1;strokeWidth=1;fontSize=13;fontColor=default;fillColor=#F7F8FA;" value="" vertex="1">
+          <mxGeometry height="429" width="490" x="169" y="-168" as="geometry">
+            <mxRectangle height="44" width="50" x="158" y="-145" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rpJs8QzcGQpJJ_Gk9kLv-6" parent="rpJs8QzcGQpJJ_Gk9kLv-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=default;" value="&lt;strong&gt;ECHO System&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="30" width="166" x="21" as="geometry" />
+        </mxCell>
+        <mxCell id="rpJs8QzcGQpJJ_Gk9kLv-7" parent="rpJs8QzcGQpJJ_Gk9kLv-1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;strong&gt;Angular Client&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rpJs8QzcGQpJJ_Gk9kLv-8" parent="rpJs8QzcGQpJJ_Gk9kLv-1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;strong&gt;Node.js Backend&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="321" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rpJs8QzcGQpJJ_Gk9kLv-10" parent="rpJs8QzcGQpJJ_Gk9kLv-1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;strong&gt;Object Storage&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="321" y="184.5" as="geometry" />
+        </mxCell>
+        <mxCell id="rpJs8QzcGQpJJ_Gk9kLv-9" parent="rpJs8QzcGQpJJ_Gk9kLv-1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;strong&gt;PostgreSQL&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="44" y="184.5" as="geometry" />
+        </mxCell>
+        <mxCell id="rpJs8QzcGQpJJ_Gk9kLv-12" parent="rpJs8QzcGQpJJ_Gk9kLv-1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=default;fillColor=#EEF4FF;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;table class=&quot;code-line&quot; dir=&quot;auto&quot; style=&quot;border-collapse: collapse; margin-bottom: 0.7em; font-family: -apple-system, BlinkMacSystemFont, &amp;quot;Segoe WPC&amp;quot;, &amp;quot;Segoe UI&amp;quot;, system-ui, Ubuntu, &amp;quot;Droid Sans&amp;quot;, sans-serif; font-size: 14px; text-align: start;&quot;&gt;&lt;tbody class=&quot;code-line&quot; dir=&quot;auto&quot;&gt;&lt;tr class=&quot;code-line&quot; dir=&quot;auto&quot;&gt;&lt;td style=&quot;padding: 5px 10px; border-top: 1px solid rgba(255, 255, 255, 0.18); border-right-color: rgba(255, 255, 255, 0.18); border-bottom-color: rgba(255, 255, 255, 0.18); border-left-color: rgba(255, 255, 255, 0.18);&quot;&gt;WebSocket&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="185" y="298" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
