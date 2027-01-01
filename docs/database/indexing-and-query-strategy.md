@@ -1,307 +1,360 @@
-# ECHO — Database Indexing and Query Strategy
+# Indexing and Query Strategy
 
-- **Document Status:** Draft
-- **Version:** 0.1
-- **Database:** PostgreSQL
-
----
+**Project:** ECHO  
+**Version:** 1.0  
+**Status:** Final Candidate  
+**Database:** PostgreSQL
 
 ## 1. Purpose
 
-This document defines the initial indexing and query optimization strategy for ECHO.
+This document defines the indexing strategy and major query patterns for ECHO.
 
-It identifies expected query patterns and the database structures that may support them.
-
-The strategy aims to provide efficient data retrieval while maintaining acceptable write performance and database maintainability.
+The objective is to provide efficient data access while maintaining relational integrity and avoiding unnecessary indexes.
 
 ## 2. General Principles
 
-Database optimization must follow these principles:
+- Index columns frequently used in filtering.
+- Index foreign keys used in joins and lookups.
+- Create unique indexes for uniqueness requirements.
+- Use composite indexes for common multi-column queries.
+- Avoid redundant indexes.
+- Review execution plans before introducing additional indexes.
+- Monitor slow queries.
+- Consider write overhead when adding indexes.
 
-1. Design indexes based on real query patterns.
-2. Avoid unnecessary indexes.
-3. Consider both read and write performance.
-4. Use `EXPLAIN` and `EXPLAIN ANALYZE` to investigate query plans.
-5. Avoid retrieving unnecessary columns.
-6. Use pagination for potentially large result sets.
-7. Avoid N+1 query patterns.
-8. Monitor slow queries.
-9. Reevaluate indexes as data volume and usage patterns evolve.
+Indexes must be based on actual application access patterns.
 
-## 3. Expected Query Patterns
+## 3. Users and Authentication
 
-### 3.1 User Identity
+### Users
 
-Expected operations:
+Required index:
 
-- Find a user by email.
-- Find a user by username.
-- Retrieve account status.
-- Retrieve user identity during authentication.
+`UNIQUE (email)`
 
-Potential indexes:
+Purpose:
 
-- Unique index on normalized email.
-- Unique index on normalized username, if required by identity policy.
+- Account lookup during login.
+- Duplicate email prevention.
 
-The final uniqueness strategy must account for case sensitivity and normalization.
+If soft-deleted accounts must release their email address, that policy requires a separate reviewed uniqueness strategy. Do not silently change the current unique constraint.
 
-### 3.2 User Profiles
+### User Sessions
 
-Expected operations:
+Recommended indexes:
 
-- Retrieve a profile by user ID.
-- Retrieve profiles for discovery results.
-- Update an individual profile.
+- `(user_id, created_at DESC)`
+- `(user_id, expires_at)`
+- A partial index for active sessions if query patterns justify it.
 
-Potential index:
+Purpose:
 
-- Unique index on `profiles.user_id`.
+- Retrieve a user's sessions.
+- Identify expired or active sessions.
+- Revoke sessions efficiently.
 
-### 3.3 Interests
+### Refresh Tokens
 
-Expected operations:
+Required indexes:
 
-- Retrieve active interests.
-- Search the interest catalog.
-- Retrieve interests selected by a user.
-- Find users sharing selected interests.
+- `UNIQUE (token_hash)`
+- `UNIQUE (replaced_by_token_id)` where non-null
+- `(session_id, created_at DESC)`
 
-Potential indexes:
+Purpose:
 
-- Unique index on `interests.slug`.
-- Index on `interests.is_active` only if query patterns justify it.
-- Composite primary key on `user_interests(user_id, interest_id)`.
-- Additional index on `user_interests(interest_id, user_id)`.
+- Token verification.
+- Token rotation.
+- Session token retrieval.
 
-The two-column ordering should reflect the most frequent lookup direction.
+## 4. Profiles and Preferences
 
-### 3.4 Discovery and Matching
+### User Profiles
 
-Expected operations:
+Required index:
 
-- Retrieve users sharing one or more interests.
-- Exclude the current user.
-- Exclude blocked or otherwise ineligible users when applicable.
-- Apply optional language filtering.
-- Apply profile visibility rules.
-- Paginate discovery results.
+`UNIQUE (user_id)`
 
-The database query must respect the confirmed matching rules:
+### User Preferences
 
-- At least one shared interest is sufficient.
-- A user can select a maximum of ten interests.
-- Language filtering is optional.
-- No age matching filter is applied.
+Required index:
 
-Authorization and eligibility rules must be applied consistently.
+`UNIQUE (user_id)`
 
-The matching implementation must avoid returning duplicate users when multiple interests match.
+Additional indexes should only be added when discovery query plans demonstrate a need.
 
-### 3.5 Conversations
+## 5. Interests and Matching
 
-Expected operations:
+### Interests
 
-- Retrieve conversations for a user.
-- Verify user participation.
-- Retrieve conversation participants.
-- Retrieve conversation metadata.
+Required index:
 
-Potential indexes:
+`UNIQUE (slug)`
 
-- Composite primary key on `conversation_participants(conversation_id, user_id)`.
-- Index on `conversation_participants(user_id, conversation_id)`.
+Optional index:
 
-The second index supports retrieving conversations by user.
+`(is_active, name)`
 
-### 3.6 Messages
+Use this only if active-interest catalog queries require it.
 
-Expected operations:
+### User Interests
 
-- Retrieve messages by conversation.
-- Retrieve recent messages.
-- Paginate older messages.
-- Retrieve messages in chronological order.
-- Retrieve message details by identifier.
+Required composite primary key:
 
-Potential index:
+`(user_id, interest_id)`
 
-- Composite index on `messages(conversation_id, created_at, id)`.
+Additional index:
 
-The exact sort direction and cursor conditions must match the API pagination design.
+`(interest_id, user_id)`
 
-If message retrieval filters on deletion state, a partial index may be evaluated.
+Purpose:
 
-### 3.7 Refresh Sessions
+- Retrieve interests for a user.
+- Find users sharing a specific interest.
+- Support interest matching queries.
 
-Expected operations:
+Example:
 
-- Find a session by token verifier.
-- Retrieve active sessions for a user.
-- Revoke a session.
-- Remove expired sessions according to retention policy.
+```sql
+SELECT ui.user_id
+FROM user_interests ui
+WHERE ui.interest_id = $1
+  AND ui.user_id <> $2;
+```
 
-Potential indexes:
+For multi-interest matching, aggregate shared interests and filter according to discovery rules.
 
-- Unique index on `refresh_sessions.token_hash`.
-- Index on `refresh_sessions(user_id, expires_at)`.
+The initial matching rule requires at least one shared interest.
 
-Additional indexes should be introduced only if cleanup and session-management queries justify them.
+## 6. Conversations
 
-### 3.8 Privacy Settings
+### Direct Conversation Uniqueness
 
-Expected operations:
+Required partial unique index:
 
-- Retrieve privacy settings by user.
-- Update user privacy preferences.
+```sql
+CREATE UNIQUE INDEX uq_direct_conversation_pair
+ON conversations (direct_user_low_id, direct_user_high_id)
+WHERE type = 'DIRECT';
+```
 
-Potential index:
+This guarantees that one canonical pair cannot have duplicate direct conversation records.
 
-- Unique index on `privacy_settings.user_id`.
+The application must normalize the IDs before inserting.
 
-### 3.9 Audit Events
+### Conversation Participants
 
-Expected operations:
+Required unique constraint:
 
-- Retrieve audit events by user.
-- Retrieve events by event type.
-- Retrieve events within a time range.
+`UNIQUE (conversation_id, user_id)`
 
-Potential indexes:
+Recommended indexes:
 
-- Index on `audit_events(user_id, created_at)`.
-- Index on `audit_events(event_type, created_at)` if operational queries justify it.
+- `(user_id, conversation_id)`
+- `(conversation_id, joined_at DESC)`
 
-Retention and partitioning may be considered if audit volume becomes significant.
+A partial index on active participants may be useful:
 
-## 4. Pagination Strategy
+```sql
+CREATE INDEX idx_active_conversation_participants
+ON conversation_participants (conversation_id, user_id)
+WHERE left_at IS NULL;
+```
 
-Large result sets must use pagination.
+The unique constraint on `(conversation_id, user_id)` remains necessary even when a participant has left. This supports a single participant record per user and conversation, with `left_at` representing membership state.
 
-Offset pagination may be acceptable for small administrative or reference-data queries.
+If the product later requires repeated membership periods, a separate membership-history model should be considered.
 
-Cursor-based pagination is preferred for:
+## 7. Messages
 
-- Messages.
-- Conversation lists.
-- Discovery results when result sets become large.
+Required index:
 
-Cursor pagination must use deterministic ordering and a unique tie-breaker.
+```sql
+CREATE INDEX idx_messages_conversation_cursor
+ON messages (conversation_id, created_at DESC, id DESC);
+```
 
-The API design must define cursor encoding and validation.
+Purpose:
 
-## 5. Query Efficiency
+- Efficient message retrieval.
+- Cursor-based pagination.
+- Conversation timeline queries.
 
-Backend queries should:
+Recommended sender index:
 
-- Select only required columns.
-- Use appropriate joins.
-- Avoid loading unnecessary related entities.
-- Use database-side filtering where appropriate.
-- Avoid repeated queries for the same data.
-- Use parameterized statements.
-- Apply pagination at the database level.
-- Keep transactions short.
+`(sender_id, created_at DESC)`
 
-Queries involving user visibility or authorization must not rely on frontend filtering.
+Add it only if sender-oriented message queries justify the write and storage cost.
 
-## 6. Index Types
+### Cursor Pagination
 
-PostgreSQL index types may be used according to query requirements.
+Message pagination should use a stable composite cursor.
 
-### B-tree
+Example:
 
-Expected default for:
+```sql
+SELECT *
+FROM messages
+WHERE conversation_id = $1
+  AND (created_at, id) < ($2, $3)
+ORDER BY created_at DESC, id DESC
+LIMIT $4;
+```
 
-- Equality.
-- Range filtering.
-- Sorting.
-- Unique constraints.
+The cursor must include both `created_at` and `id`.
 
-### GIN
+Offset pagination should be avoided for large message histories.
 
-May be considered for:
+## 8. Media Assets
 
-- JSONB queries.
-- Full-text search.
-- Array-based queries where justified.
+Required indexes:
 
-### GiST
+- `UNIQUE (storage_key)`
+- `(owner_user_id, created_at DESC)`
 
-May be considered for specialized data types and search requirements.
+Purpose:
 
-### Partial Indexes
+- Retrieve user-owned media.
+- Validate media ownership.
+- Identify media records for lifecycle operations.
 
-May be useful when queries consistently target a subset of records, such as active sessions or non-deleted messages.
+### Message Attachments
 
-### Composite Indexes
+Recommended indexes:
 
-Must follow actual filtering and ordering patterns.
+- `(message_id)`
+- `(media_asset_id)`
 
-Index column order is important and must be evaluated using query plans.
+The message attachment table must support efficient retrieval of attachments for a message.
 
-## 7. Full-Text Search
+## 9. Query Strategy
 
-The initial search requirements must be clarified before selecting a full-text search strategy.
+### 9.1 Login
 
-PostgreSQL full-text search may be evaluated for profile or interest search.
+- Look up account by unique email.
+- Retrieve the password hash and account status.
+- Verify the password using Argon2id.
+- Retrieve or create session records as appropriate.
 
-External search infrastructure must not be introduced without a justified product or performance requirement.
+### 9.2 Discovery
 
-## 8. Performance Measurement
+- Filter eligible discoverable users.
+- Apply interest matching.
+- Apply language filtering only when enabled.
+- Exclude the requesting user.
+- Exclude users who should not appear according to privacy and blocking rules when implemented.
+- Use pagination for result sets.
 
-Query performance must be evaluated using representative data volumes and query patterns.
+Discovery query design must be validated with realistic data volumes.
 
-The following should be monitored:
+### 9.3 Conversation List
 
-- Query execution time.
-- Slow query frequency.
+The query should:
+
+1. Retrieve conversations for which the user is an active participant.
+2. Retrieve relevant conversation metadata.
+3. Retrieve the latest message for each conversation.
+4. Apply cursor pagination.
+5. Avoid N+1 queries.
+
+### 9.4 Direct Conversation Lookup
+
+Normalize the two user IDs and query the unique canonical pair.
+
+Do not rely exclusively on a prior application-level existence check because concurrent requests can race.
+
+The unique index is the final protection against duplicates.
+
+### 9.5 Group Membership
+
+- Query participants by conversation ID.
+- Filter active memberships where required.
+- Retrieve roles for authorization.
+- Verify ownership before owner-sensitive operations.
+
+### 9.6 Message History
+
+- Query by conversation ID.
+- Order by timestamp and ID.
+- Use cursor pagination.
+- Retrieve attachments efficiently.
+- Enforce participant authorization before returning results.
+
+## 10. Query Optimization
+
+Use:
+
+- Prisma `select` to retrieve required fields.
+- Prisma `include` carefully to avoid oversized responses.
+- Batch queries where appropriate.
+- Transactions for consistency-sensitive workflows.
+- `EXPLAIN ANALYZE` for performance investigation.
+- Database query logging in controlled environments.
+
+Avoid:
+
+- Unbounded queries.
+- Deep offset pagination.
+- Unnecessary full-table scans.
+- Fetching large message histories in one request.
+- Over-indexing write-heavy tables.
+
+## 11. Index Review Process
+
+Before adding an index:
+
+1. Identify the actual query.
+2. Review its execution plan.
+3. Check existing indexes.
+4. Estimate read improvement.
+5. Estimate write and storage overhead.
+6. Add the index through a migration.
+7. Compare performance before and after.
+
+## 12. Initial Index Inventory
+
+| Table | Index |
+|---|---|
+| users | UNIQUE(email) |
+| user_sessions | (user_id, created_at DESC) |
+| refresh_tokens | UNIQUE(token_hash) |
+| refresh_tokens | UNIQUE(replaced_by_token_id) |
+| refresh_tokens | (session_id, created_at DESC) |
+| user_profiles | UNIQUE(user_id) |
+| user_preferences | UNIQUE(user_id) |
+| interests | UNIQUE(slug) |
+| user_interests | PK(user_id, interest_id) |
+| user_interests | (interest_id, user_id) |
+| conversations | Partial unique direct pair |
+| conversation_participants | UNIQUE(conversation_id, user_id) |
+| conversation_participants | (user_id, conversation_id) |
+| messages | (conversation_id, created_at DESC, id DESC) |
+| media_assets | UNIQUE(storage_key) |
+| media_assets | (owner_user_id, created_at DESC) |
+| message_attachments | (message_id) |
+| message_attachments | (media_asset_id) |
+
+The inventory is a starting point. Redundant indexes should be removed after reviewing the actual PostgreSQL schema and query plans.
+
+## 13. Performance Monitoring
+
+Monitor:
+
+- Query latency.
+- Slow queries.
 - Sequential scans on large tables.
 - Index usage.
+- Database connection utilization.
+- Transaction duration.
 - Lock contention.
-- Connection pool utilization.
-- Database CPU and memory utilization.
-- Query errors and timeouts.
+- Table and index growth.
 
-`EXPLAIN ANALYZE` should be used carefully because it executes the query.
+Do not introduce Redis or other distributed caching infrastructure until measured requirements justify it.
 
-## 9. Index Maintenance
-
-The database maintenance strategy should consider:
-
-- Index size.
-- Index usage.
-- Table growth.
-- Vacuum behavior.
-- Analyze statistics.
-- Bloat monitoring.
-- Index creation impact.
-
-Unused indexes should be reviewed before removal.
-
-## 10. Deferred Decisions
-
-- Final index definitions.
-- Exact query patterns.
-- Search requirements.
-- Cursor pagination contract.
-- Expected data volumes.
-- Performance targets.
-- Partial index requirements.
-- Partitioning strategy.
-- Query monitoring implementation.
-- Full-text search implementation.
-
-## 11. Related Documents
+## 14. Related Documents
 
 - `database-architecture.md`
 - `database-schema.md`
+- `data-dictionary.md`
 - `entity-relationship-diagram.md`
-- `docs/api/`
-- `docs/requirements/non-functional-requirements.md`
-
-## 12. Document Governance
-
-This document defines an initial indexing strategy.
-
-Indexes must be validated against actual queries and representative data before being finalized.
+- `migrations-and-versioning.md`

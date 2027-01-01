@@ -1,293 +1,294 @@
-# ECHO — Database Data Dictionary
+# Data Dictionary
 
-- **Document Status:** Draft
-- **Version:** 0.1
-- **Database:** PostgreSQL
-
----
+**Project:** ECHO  
+**Version:** 1.0  
+**Status:** Final Candidate
 
 ## 1. Purpose
 
-This document defines the initial data dictionary for ECHO.
+This document defines the meaning, purpose, constraints, and usage of the data elements stored in the ECHO database.
 
-It describes the purpose of each core entity and its expected attributes.
+It complements `database-schema.md` by providing semantic definitions.
 
-The data dictionary provides a common reference for backend developers, database designers, testers, and other stakeholders.
+## 2. General Data Conventions
 
-Exact PostgreSQL data types and constraints will be finalized in the physical database schema.
-
-## 2. Naming Conventions
-
-The database should follow these conventions:
-
-- Use `snake_case` for table and column names.
-- Use plural nouns for table names where appropriate.
-- Use descriptive names.
-- Use `id` for primary key columns.
-- Use explicit foreign key names such as `user_id`.
-- Use consistent timestamp naming.
-- Avoid reserved SQL keywords.
-- Use explicit names for indexes and constraints.
-
-## 3. Common Fields
-
-The following fields may be used across applicable tables:
-
-| Field | Purpose |
+| Convention | Definition |
 |---|---|
-| id | Primary identifier |
-| created_at | Record creation timestamp |
-| updated_at | Last modification timestamp |
-| deleted_at | Optional soft-deletion timestamp |
-| status | Record or account lifecycle state |
+| UUID | Universally unique identifier |
+| TIMESTAMPTZ | Timestamp with timezone |
+| UTC | Coordinated Universal Time |
+| Nullable | Value may be NULL |
+| PK | Primary Key |
+| FK | Foreign Key |
+| UNIQUE | Unique constraint |
 
-These fields must only be included where appropriate. Not every table requires every common field.
+## 3. Users Domain
 
-## 4. User
+### `users`
 
-**Table:** `users`
-
-Stores the core account identity and lifecycle information.
-
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| id | Unique user identifier |
-| email | User email address, subject to the selected identity policy |
-| username | Unique or policy-controlled username |
-| status | Account lifecycle state |
-| email_verified_at | Email verification timestamp, if email verification is required |
-| created_at | Account creation timestamp |
-| updated_at | Last account update timestamp |
+| `id` | Unique identifier for the account |
+| `email` | User's unique email address |
+| `password_hash` | Argon2id password hash |
+| `status` | Current account lifecycle status |
+| `email_verified_at` | Date and time when email verification was completed |
+| `created_at` | Account creation timestamp |
+| `updated_at` | Last account update timestamp |
+| `deleted_at` | Soft deletion timestamp, when applicable |
 
-Security-sensitive credentials must not be stored as plaintext in this table.
+### Account Status Values
 
-## 5. Profile
-
-**Table:** `profiles`
-
-Stores user-facing profile information.
-
-| Attribute | Description |
+| Value | Meaning |
 |---|---|
-| id | Unique profile identifier |
-| user_id | Owning user |
-| display_name | Public display name |
-| bio | Optional profile description |
-| avatar_url | Optional avatar reference |
-| country | Optional country information |
-| language | Optional preferred language |
-| created_at | Creation timestamp |
-| updated_at | Last update timestamp |
+| `PENDING_VERIFICATION` | Account awaits email verification |
+| `ACTIVE` | Account is active |
+| `SUSPENDED` | Account access is suspended |
+| `DELETION_PENDING` | Account deletion has been requested |
+| `DELETED` | Account deletion has been completed logically |
 
-Profile attributes must follow the approved privacy and visibility requirements.
+## 4. Authentication Domain
 
-## 6. Credential
+### `user_sessions`
 
-**Table:** `credentials`
-
-Stores authentication credential information.
-
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| id | Credential identifier |
-| user_id | Owning user |
-| password_hash | Password hash, when password authentication is used |
-| password_updated_at | Last password update timestamp |
-| created_at | Creation timestamp |
-| updated_at | Last update timestamp |
+| `id` | Unique session identifier |
+| `user_id` | Account associated with the session |
+| `created_at` | Session creation timestamp |
+| `expires_at` | Session expiration timestamp |
+| `last_used_at` | Most recent recorded session usage |
+| `revoked_at` | Session revocation timestamp |
+| `ip_address` | Recorded client IP address, if collected |
+| `user_agent` | Recorded client user agent, if collected |
 
-Plaintext passwords must never be stored.
+### `refresh_tokens`
 
-The final structure may change to support additional authentication methods.
-
-## 7. Refresh Session
-
-**Table:** `refresh_sessions`
-
-Stores revocable authentication session records.
-
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| id | Session identifier |
-| user_id | Owning user |
-| token_hash | Secure hash or verifier for the refresh token |
-| expires_at | Session expiration timestamp |
-| revoked_at | Optional revocation timestamp |
-| created_at | Session creation timestamp |
-| last_used_at | Optional last-use timestamp |
+| `id` | Unique refresh token record identifier |
+| `session_id` | Associated session |
+| `token_hash` | Secure hash of the opaque refresh token |
+| `expires_at` | Token expiration timestamp |
+| `created_at` | Token creation timestamp |
+| `revoked_at` | Token revocation timestamp |
+| `replaced_by_token_id` | Replacement token record, when rotated |
 
-Raw refresh tokens must not be stored in plaintext.
+Security requirements:
 
-## 8. Interest
+- Never store raw refresh tokens.
+- Never log raw refresh tokens.
+- Rotation must be atomic.
+- Reuse detection and session revocation must follow the authentication design.
 
-**Table:** `interests`
+## 5. Profile Domain
 
-Stores the available interest definitions.
+### `user_profiles`
 
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| id | Interest identifier |
-| name | Interest name |
-| slug | Normalized unique identifier |
-| description | Optional description |
-| is_active | Whether the interest is available |
-| created_at | Creation timestamp |
-| updated_at | Last update timestamp |
+| `id` | Profile record identifier |
+| `user_id` | Account owning the profile |
+| `display_name` | Public display name |
+| `date_of_birth` | User date of birth |
+| `bio` | Optional profile description |
+| `gender` | Optional gender information |
+| `country_code` | Optional ISO country code |
+| `preferred_language` | Preferred language identifier |
+| `avatar_media_id` | Reference to the avatar media asset |
+| `created_at` | Profile creation timestamp |
+| `updated_at` | Last profile update timestamp |
 
-Interest names and slugs must follow consistent normalization rules.
+The platform is restricted to users aged 18 or older.
 
-## 9. User Interest
+### `user_preferences`
 
-**Table:** `user_interests`
-
-Associates users with their selected interests.
-
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| user_id | Associated user |
-| interest_id | Selected interest |
-| created_at | Association creation timestamp |
+| `id` | Preferences record identifier |
+| `user_id` | Account owning the preferences |
+| `discoverable` | Whether the user can appear in discovery |
+| `language_filter_enabled` | Whether language filtering is enabled |
+| `created_at` | Preferences creation timestamp |
+| `updated_at` | Last preferences update timestamp |
 
-The combination of `user_id` and `interest_id` must be unique.
+`language_filter_enabled` defaults to false.
 
-The maximum of ten interests per user is a confirmed business rule.
+## 6. Interests Domain
 
-## 10. Conversation
+### `interests`
 
-**Table:** `conversations`
-
-Stores conversation-level information.
-
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| id | Conversation identifier |
-| type | Conversation type, subject to final domain definition |
-| status | Conversation lifecycle state |
-| created_at | Conversation creation timestamp |
-| updated_at | Last relevant update timestamp |
+| `id` | Unique interest identifier |
+| `name` | Human-readable interest name |
+| `slug` | Unique normalized identifier |
+| `description` | Optional description |
+| `is_active` | Whether the interest can currently be selected |
+| `created_at` | Creation timestamp |
 
-The exact supported conversation types and lifecycle states remain subject to detailed domain design.
+### `user_interests`
 
-## 11. Conversation Participant
-
-**Table:** `conversation_participants`
-
-Associates users with conversations.
-
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| conversation_id | Associated conversation |
-| user_id | Participating user |
-| joined_at | Participation start timestamp |
-| left_at | Optional participation end timestamp |
-| role | Optional participant role, if required |
+| `user_id` | User selecting the interest |
+| `interest_id` | Selected interest |
+| `created_at` | Selection timestamp |
 
-The combination of conversation and user must follow the final participant uniqueness policy.
+Business rules:
 
-## 12. Message
+- A user can select no more than ten interests.
+- A user cannot select the same interest more than once.
+- At least one shared interest is required for interest-based matching.
+- Inactive interests cannot be newly selected.
 
-**Table:** `messages`
+## 7. Conversations Domain
 
-Stores persistent conversation messages.
+### `conversations`
 
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| id | Message identifier |
-| conversation_id | Parent conversation |
-| sender_id | User who sent the message |
-| content | Message content |
-| message_type | Message content type |
-| created_at | Message creation timestamp |
-| updated_at | Optional last modification timestamp |
-| deleted_at | Optional deletion timestamp |
+| `id` | Unique conversation identifier |
+| `type` | Conversation classification |
+| `created_by_user_id` | User who created the conversation |
+| `direct_user_low_id` | Canonical first user ID for a direct conversation |
+| `direct_user_high_id` | Canonical second user ID for a direct conversation |
+| `name` | Optional group name |
+| `description` | Optional group description |
+| `avatar_media_id` | Optional group avatar reference |
+| `created_at` | Creation timestamp |
+| `updated_at` | Last conversation update |
+| `deleted_at` | Logical deletion timestamp |
 
-The final design must define message editing, deletion, and retention behavior.
+### Conversation Types
 
-## 13. Privacy Setting
-
-**Table:** `privacy_settings`
-
-Stores user privacy preferences.
-
-| Attribute | Description |
+| Value | Meaning |
 |---|---|
-| id | Privacy settings identifier |
-| user_id | Owning user |
-| profile_visibility | Profile visibility policy |
-| presence_visibility | Presence visibility policy |
-| message_permissions | Applicable communication preferences |
-| created_at | Creation timestamp |
-| updated_at | Last update timestamp |
+| `DIRECT` | Conversation between exactly two users |
+| `GROUP` | Conversation between three or more users |
 
-The exact attributes must be reconciled with the approved privacy requirements.
+For direct conversations, the two participant IDs are stored in canonical order:
 
-## 14. Audit Event
+`direct_user_low_id < direct_user_high_id`
 
-**Table:** `audit_events`
+For group conversations, both fields are NULL.
 
-Stores security-relevant or administrative audit records.
+### `conversation_participants`
 
-| Attribute | Description |
+| Field | Description |
 |---|---|
-| id | Audit event identifier |
-| user_id | Optional associated user |
-| event_type | Event classification |
-| actor_type | User, administrator, or system |
-| metadata | Limited structured event context |
-| created_at | Event timestamp |
+| `id` | Participant record identifier |
+| `conversation_id` | Conversation identifier |
+| `user_id` | Participating user |
+| `role` | Group role, NULL for direct conversations |
+| `joined_at` | Membership start timestamp |
+| `left_at` | Membership end timestamp, if applicable |
+| `last_read_at` | Timestamp of the latest read position |
+| `created_at` | Participant record creation |
+| `updated_at` | Last participant record update |
 
-Audit records must not contain passwords, raw tokens, or unnecessary sensitive information.
+### Group Roles
 
-## 15. Data Classification
+| Value | Meaning |
+|---|---|
+| `OWNER` | Group owner with full ownership responsibilities |
+| `ADMIN` | Group administrator |
+| `MEMBER` | Regular group participant |
 
-Data should be classified according to sensitivity.
+Rules:
+
+- Every completed group must have exactly one owner.
+- A group can have multiple administrators.
+- A group can have multiple members.
+- Direct conversations do not use group roles.
+- Ownership must be transferred before the current owner leaves or is removed.
+- Administrative actions must be authorized by the backend.
+
+## 8. Messaging Domain
+
+### `messages`
+
+| Field | Description |
+|---|---|
+| `id` | Unique message identifier |
+| `conversation_id` | Conversation containing the message |
+| `sender_id` | User who sent the message |
+| `content` | Optional textual content |
+| `message_type` | Type of message |
+| `created_at` | Message creation timestamp |
+| `updated_at` | Last message update |
+| `edited_at` | Edit timestamp, if edited |
+| `deleted_at` | Logical deletion timestamp, if deleted |
+
+A message sender must be an active participant at the time of sending.
+
+### `message_attachments`
+
+| Field | Description |
+|---|---|
+| `id` | Attachment record identifier |
+| `message_id` | Associated message |
+| `media_asset_id` | Associated media asset |
+| `created_at` | Attachment creation timestamp |
+
+## 9. Media Domain
+
+### `media_assets`
+
+| Field | Description |
+|---|---|
+| `id` | Unique media identifier |
+| `owner_user_id` | User who owns the media asset |
+| `storage_key` | Object Storage reference |
+| `original_filename` | Original filename, if retained |
+| `mime_type` | Media MIME type |
+| `size_bytes` | Binary file size |
+| `status` | Media processing or lifecycle status |
+| `created_at` | Media registration timestamp |
+| `updated_at` | Last metadata update |
+| `deleted_at` | Logical deletion timestamp |
+
+Binary data is not stored directly in PostgreSQL.
+
+## 10. Data Classification
 
 | Classification | Examples | Handling |
 |---|---|---|
-| Public | Public profile fields | Controlled public visibility |
-| Internal | Internal identifiers and operational metadata | Authorized application access |
-| Confidential | Email, private profile information | Restricted access |
-| Highly Sensitive | Password hashes, refresh token verifiers | Strictly restricted access |
+| Authentication-sensitive | Password hashes, refresh token hashes | Strict access control |
+| Personal | Email, date of birth | Restricted access |
+| Profile | Display name, bio, interests | Privacy-aware access |
+| Communication | Messages, attachments | Conversation authorization |
+| Operational | Session timestamps, status | Internal access |
+| Media metadata | Storage keys, MIME types | Restricted access |
 
-The classification must be reflected in access control, logging, retention, and deletion policies.
+## 11. Data Integrity Rules
 
-## 16. Data Type Considerations
+- All entity IDs must be unique.
+- Foreign keys must reference valid records.
+- Email addresses must be unique.
+- User-interest pairs must be unique.
+- Conversation-user pairs must be unique.
+- Direct conversation pairs must be unique.
+- Refresh token hashes must be unique.
+- A replacement refresh token must be referenced by at most one token.
+- A group must have exactly one owner.
+- Message senders must be authorized participants.
+- Media ownership and access must be validated.
 
-Potential PostgreSQL types include:
+## 12. Data Lifecycle Notes
 
-- `UUID` or another approved identifier type for primary keys.
-- `VARCHAR` or `TEXT` for textual values.
-- `BOOLEAN` for binary state values.
-- `TIMESTAMPTZ` for timestamps.
-- `JSONB` for appropriately justified structured metadata.
-- `INTEGER` for numeric counters where applicable.
+Retention and permanent deletion behavior must follow the approved data lifecycle policy.
 
-Final types and length restrictions must be documented in the physical schema.
+This dictionary does not independently define retention periods.
 
-## 17. Deferred Decisions
+Sensitive data must be removed or anonymized when required by the applicable lifecycle and legal requirements.
 
-- Primary key format.
-- Exact field lengths.
-- Nullability.
-- Default values.
-- Enum versus lookup table strategy.
-- JSONB usage.
-- Timestamp precision.
-- Soft deletion versus hard deletion.
-- Encryption requirements for selected fields.
-- Final privacy settings structure.
-
-## 18. Related Documents
+## 13. Related Documents
 
 - `database-architecture.md`
-- `entity-relationship-diagram.md`
 - `database-schema.md`
-- `docs/requirements/business-rules.md`
-- `docs/requirements/privacy-requirements.md`
-- `docs/requirements/data-lifecycle-requirements.md`
-
-## 19. Document Governance
-
-This dictionary is an initial design reference.
-
-It must be reconciled with the final domain model and physical database schema before implementation.
+- `entity-relationship-diagram.md`
+- `indexing-and-query-strategy.md`
+- `migrations-and-versioning.md`
+- `../requirements/data-lifecycle-requirements.md`
+- `../requirements/privacy-requirements.md`

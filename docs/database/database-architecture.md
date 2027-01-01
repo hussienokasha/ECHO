@@ -1,302 +1,290 @@
-# ECHO — Database Architecture & Design
+# Database Architecture
 
-- **Document Status:** Draft
-- **Version:** 0.1
-- **Database Technology:** PostgreSQL
-- **Architecture Style:** Relational Database
-- **Related ADR:** ADR-003
-
----
+**Project:** ECHO  
+**Version:** 1.0  
+**Status:** Final Candidate  
+**Database:** PostgreSQL  
+**ORM:** Prisma
 
 ## 1. Purpose
 
-This document defines the database architecture and design principles for the ECHO application.
-
-It establishes the overall database structure, data ownership principles, relational modeling approach, integrity requirements, and interaction boundaries between the backend application and the database.
-
-Detailed table definitions, column specifications, constraints, and indexes will be documented in subsequent database design documents.
+This document defines the database architecture for ECHO, including the database technology, architectural principles, persistence boundaries, data ownership, and major design decisions.
 
 ## 2. Database Technology
 
-PostgreSQL is the selected primary database technology for ECHO.
+ECHO uses:
 
-The selection is based on:
+- PostgreSQL as the primary relational database.
+- Prisma ORM for schema management and database access.
+- Prisma Migrate for database schema versioning.
+- Object Storage for binary media files.
+- PostgreSQL for media metadata and references.
 
-- Strong relational data modeling.
-- Referential integrity.
-- Transactional consistency.
-- Support for complex relational queries.
-- Advanced indexing capabilities.
-- JSONB support for appropriate semi-structured data.
-- Compatibility with the Node.js and TypeScript ecosystem.
+PostgreSQL is selected because ECHO requires relational integrity, transactional consistency, structured relationships, and reliable enforcement of business constraints.
 
-PostgreSQL will serve as the primary persistent data store for application data.
+## 3. Architectural Approach
 
-## 3. Database Architecture Principles
+The database follows a relational data model organized around the application's business domains.
 
-The database design must follow these principles:
+The database is accessed exclusively through the backend application.
 
-### 3.1 Relational Modeling
+Angular clients must never connect directly to PostgreSQL.
 
-Core business entities should be represented through relational tables.
+### Persistence Flow
 
-Relationships must be explicitly modeled using primary keys and foreign keys where appropriate.
+Angular Client → Backend API → Application Services → Repository/Data Access → Prisma → PostgreSQL
 
-### 3.2 Data Integrity
+Real-time operations use the backend application and Socket.IO. Persistent messages and conversation data remain stored in PostgreSQL.
 
-The database must enforce important integrity rules through:
+## 4. Database Design Principles
 
-- Primary key constraints.
-- Foreign key constraints.
-- Unique constraints.
-- Check constraints.
-- Not-null constraints.
+### 4.1 Data Integrity
 
-Application-level validation must complement database constraints rather than replace them.
+- Use primary keys for entity identification.
+- Use foreign keys for relational integrity.
+- Use unique constraints to prevent duplicate records.
+- Use NOT NULL constraints for mandatory attributes.
+- Use CHECK constraints where appropriate.
+- Use transactions for multi-step operations.
+- Enforce business invariants at the backend and, where possible, at the database level.
 
-### 3.3 Normalization
+### 4.2 Identifier Strategy
 
-Core transactional data should use appropriate normalization to reduce duplication and prevent update anomalies.
+UUIDs are used as primary keys for major entities.
 
-Denormalization may be introduced when justified by measured performance requirements.
+This provides globally unique identifiers and avoids exposing sequential database identifiers through public APIs.
 
-### 3.4 Transaction Management
+### 4.3 Timestamp Strategy
 
-Operations that modify multiple related records must use database transactions when atomicity is required.
+Persist timestamps using PostgreSQL `TIMESTAMPTZ`.
 
-### 3.5 Security by Design
+Store timestamps in UTC and convert them to the user's local timezone at presentation time.
 
-Database access must follow least-privilege principles.
+Common timestamp fields:
 
-Sensitive information must not be exposed through unrestricted queries, logs, or application responses.
+- `created_at`
+- `updated_at`
+- `deleted_at`
+- `expires_at`
+- `revoked_at`
 
-### 3.6 Scalability and Maintainability
+### 4.4 Naming Conventions
 
-The database must support future growth without introducing unnecessary complexity in the initial implementation.
+Database tables and columns use `snake_case`.
 
-## 4. Logical Data Domains
+Prisma models and application properties use the project's consistent TypeScript naming conventions, with explicit Prisma mappings where necessary.
 
-The database is expected to contain the following logical domains.
+## 5. Core Data Domains
 
-| Domain | Responsibility |
+### 5.1 Identity and Authentication
+
+Responsible for:
+
+- User accounts.
+- Password hashes.
+- User sessions.
+- Refresh tokens.
+
+Password hashes use Argon2id.
+
+Refresh tokens are opaque tokens. Only their hashes are stored in PostgreSQL.
+
+### 5.2 User Profile and Preferences
+
+Responsible for:
+
+- Public profile information.
+- Date of birth.
+- Display name.
+- Bio.
+- Gender.
+- Country.
+- Preferred language.
+- Avatar reference.
+- Discovery preferences.
+
+### 5.3 Interests and Discovery
+
+Responsible for:
+
+- Available interests.
+- User-interest associations.
+- Matching-related data.
+
+A user may select a maximum of ten interests.
+
+At least one shared interest is required for interest-based matching.
+
+### 5.4 Conversations and Messaging
+
+ECHO supports two conversation types:
+
+- `DIRECT`: exactly two participants.
+- `GROUP`: three or more participants after creation is completed.
+
+Both types use a shared conversation model and participant association table.
+
+Group participants have one of the following roles:
+
+- `OWNER`
+- `ADMIN`
+- `MEMBER`
+
+A group must have exactly one owner.
+
+Direct conversations do not use group-management roles.
+
+### 5.5 Media Management
+
+Binary files are stored in Object Storage.
+
+PostgreSQL stores metadata, ownership, storage references, media type, size, and lifecycle information.
+
+The storage provider is not fixed by this document.
+
+## 6. Core Database Entities
+
+| Entity | Responsibility |
 |---|---|
-| Identity & Authentication | User identity, credentials, and authentication-related records |
-| Profiles | User profile information |
-| Interests | Interest definitions and user-interest relationships |
-| Discovery | Data supporting user discovery and matching |
-| Conversations | Conversation records and participant relationships |
-| Messaging | Messages and message-related metadata |
-| Presence | User availability and presence information |
-| Privacy | Privacy preferences and visibility settings |
-| Audit & Security | Security-relevant records and audit information |
+| `users` | User accounts |
+| `user_sessions` | Authenticated sessions |
+| `refresh_tokens` | Refresh token lifecycle |
+| `user_profiles` | Profile information |
+| `user_preferences` | Discovery preferences |
+| `interests` | Available interests |
+| `user_interests` | User-interest associations |
+| `conversations` | Direct and group conversations |
+| `conversation_participants` | Conversation membership and roles |
+| `messages` | Persistent messages |
+| `message_attachments` | Message-media associations |
+| `media_assets` | Media metadata |
 
-These are logical data domains, not necessarily separate PostgreSQL schemas or physical databases.
+## 7. Transactional Consistency
 
-## 5. Core Entity Relationships
+Transactions are required for operations that modify multiple related records.
 
-The initial conceptual model includes the following relationships:
+Examples:
 
-### 5.1 Users and Profiles
+- User registration and initial profile creation.
+- Refresh token rotation.
+- Direct conversation creation.
+- Group creation and initial participant assignment.
+- Message persistence and related attachment metadata.
+- Account deletion workflows.
 
-- A user owns one profile.
-- Profile data is associated with its owning user.
-- User identity and profile information have distinct responsibilities.
+### Direct Conversation Creation
 
-### 5.2 Users and Interests
+The backend must:
 
-- A user can have multiple interests.
-- An interest can belong to multiple users.
-- The relationship is many-to-many.
-- A dedicated junction table is expected.
+1. Normalize the two participant IDs into a canonical ordered pair.
+2. Start a transaction.
+3. Check whether the direct conversation already exists.
+4. Create it if it does not exist.
+5. Add exactly two participants.
+6. Commit the transaction.
 
-### 5.3 Users and Conversations
+A database unique constraint on the canonical participant pair prevents duplicate direct conversations under concurrent requests.
 
-- A user can participate in multiple conversations.
-- A conversation can contain multiple participants.
-- Conversation participation must be explicitly represented.
+### Group Creation
 
-### 5.4 Conversations and Messages
+The backend must:
 
-- A conversation can contain multiple messages.
-- Each message belongs to one conversation.
-- Each message must reference its sender.
-- Message access must be authorized through conversation membership.
+1. Start a transaction.
+2. Create the group conversation.
+3. Add the creator as `OWNER`.
+4. Add initial participants as `MEMBER`.
+5. Ensure the completed group has at least three participants.
+6. Commit the transaction.
 
-### 5.5 Users and Privacy Settings
+Group management operations must preserve the single-owner invariant.
 
-- Privacy settings belong to a specific user.
-- Privacy rules must be enforced by the backend.
-- Database design must support consistent privacy enforcement.
+## 8. Business Invariants
 
-The exact cardinalities and optional relationships will be finalized in the detailed entity relationship design.
+The following invariants must be enforced:
 
-## 6. Data Access Architecture
+- A user cannot select more than ten interests.
+- A user cannot be added to the same conversation twice.
+- A direct conversation has exactly two participants.
+- A group has at least three participants after creation.
+- A group has exactly one owner.
+- Only authorized participants can manage group membership.
+- Only conversation participants can send messages.
+- A refresh token can have at most one replacement token.
+- A deleted or revoked session cannot be used for authentication.
+- Media references must correspond to valid media metadata records.
 
-The backend must access PostgreSQL through the infrastructure and data-access layer.
+## 9. Data Lifecycle
 
-The proposed dependency direction is:
+The database must support:
 
-Application Layer → Data Access Contracts → Infrastructure Implementations → PostgreSQL
+- Account creation.
+- Account activation.
+- Account suspension.
+- Account deletion requests.
+- Soft deletion where required.
+- Permanent deletion according to the approved retention policy.
+- Session revocation.
+- Refresh token rotation and revocation.
+- Message and media lifecycle management.
 
-Business logic must not depend directly on PostgreSQL-specific implementation details.
+Specific retention periods and legal deletion requirements remain subject to the Data Lifecycle Requirements and applicable legal decisions.
 
-Database access should be encapsulated behind appropriate repositories or data-access services.
+## 10. Security
 
-The final repository and ORM strategy is governed by ADR-008 and remains subject to its own evaluation.
+- Database credentials must be stored in environment variables or a secrets manager.
+- Database access must use least-privilege credentials.
+- Production database connections must use TLS where supported.
+- Passwords must never be stored in plaintext.
+- Refresh tokens must never be stored in plaintext.
+- Sensitive data must not be exposed through unnecessary database queries.
+- Production database access must be restricted.
+- Database backups must be protected.
 
-## 7. Schema Organization
+## 11. Performance and Scalability
 
-The initial design assumes a single PostgreSQL database for the ECHO application.
+The initial architecture uses PostgreSQL without a distributed cache.
 
-Logical separation should primarily be maintained through clear table naming, domain ownership, and backend module boundaries.
+Performance measures include:
 
-Separate PostgreSQL schemas may be introduced if a concrete requirement justifies them.
+- Appropriate indexes.
+- Cursor-based pagination for large message collections.
+- Efficient conversation membership queries.
+- Avoiding unnecessary joins and N+1 query patterns.
+- Monitoring slow queries.
+- Reviewing query execution plans.
 
-Physical separation into multiple databases is not part of the initial architecture.
+Redis may be introduced later when justified by measured requirements.
 
-## 8. Data Consistency and Integrity
+## 12. Database Migrations
 
-The database must protect critical relationships and invariants.
+Prisma Migrate is the standard migration mechanism.
 
-Examples include:
+- Development: `prisma migrate dev`
+- Staging/Production: `prisma migrate deploy`
 
-- Preventing duplicate user-interest relationships.
-- Preventing invalid conversation participation records.
-- Ensuring messages reference valid conversations and senders.
-- Preventing invalid or inconsistent identity records.
-- Maintaining ownership relationships for user-specific data.
+Production schema changes must be reviewed and tested before deployment.
 
-Critical business rules must be enforced at the appropriate layers.
+Destructive changes should follow an expand-and-contract strategy.
 
-Not every business rule belongs in a database constraint; rules involving authorization or complex workflows must remain enforced by the backend.
+## 13. Related Documents
 
-## 9. Indexing Strategy
+- `database-schema.md`
+- `data-dictionary.md`
+- `entity-relationship-diagram.md`
+- `indexing-and-query-strategy.md`
+- `migrations-and-versioning.md`
+- `../architecture/decisions/ADR-003-database-strategy.md`
+- `../architecture/decisions/ADR-008-orm-selection.md`
 
-Indexes should be designed according to actual query patterns.
+## 14. Open Decisions
 
-Expected indexing areas include:
+The following are not finalized by this document:
 
-- User identity lookup.
-- Unique email or other selected identity fields.
-- User-interest relationships.
-- Conversation participant lookup.
-- Message retrieval by conversation and creation order.
-- Presence lookup, if persisted in PostgreSQL.
-- Frequently used filtering and sorting operations.
-
-Indexes must be evaluated against both read performance and write overhead.
-
-Exact index definitions will be documented in the physical database schema design.
-
-## 10. Transactions and Concurrency
-
-Transactions must be used for operations that require atomic updates across related records.
-
-Potential examples include:
-
-- User registration and related record creation.
-- Conversation creation and participant assignment.
-- Message persistence and related transactional updates.
-- Account deletion and dependent data handling.
-
-Concurrency-sensitive operations must be designed to prevent inconsistent results.
-
-The appropriate transaction isolation level and locking strategy will be selected according to actual workflow requirements.
-
-## 11. Database Security
-
-The database architecture must consider:
-
-- Restricted database credentials.
-- Environment-based configuration.
-- Encrypted database connections where applicable.
-- Least-privilege database roles.
-- Secure secret management.
-- Protection against SQL injection.
-- Restricted production database access.
-- Backup protection.
-- Sensitive data handling.
-- Secure logging practices.
-
-Application users must never receive direct database access.
-
-## 12. Data Lifecycle
-
-Database design must support the complete lifecycle of application data:
-
-1. Creation.
-2. Validation.
-3. Persistence.
-4. Retrieval.
-5. Modification.
-6. Retention.
-7. Archival where required.
-8. Deletion.
-
-Retention periods, deletion workflows, backup retention, and recovery requirements must follow the approved data lifecycle and privacy requirements.
-
-## 13. Backup and Recovery
-
-The database must have a defined backup and recovery strategy before production release.
-
-The strategy must address:
-
-- Backup frequency.
-- Backup retention.
-- Recovery procedures.
-- Backup encryption.
-- Restore verification.
+- PostgreSQL hosting provider.
+- Object Storage provider.
+- Backup schedule and retention.
 - Recovery Point Objective (RPO).
 - Recovery Time Objective (RTO).
-
-Exact values and infrastructure mechanisms remain pending operational decisions.
-
-## 14. Performance Considerations
-
-Performance optimization must be evidence-driven.
-
-Initial priorities include:
-
-- Efficient relational queries.
-- Appropriate indexing.
-- Pagination for large result sets.
-- Connection pooling.
-- Avoiding unnecessary database round trips.
-- Monitoring slow queries.
-- Avoiding excessive transaction duration.
-
-Caching or denormalization must only be introduced when justified by measured requirements.
-
-## 15. Deferred Design Decisions
-
-The following items remain open for detailed design:
-
-- Exact table and column definitions.
-- Primary key strategy.
-- UUID versus other identifier formats.
-- Timestamp and timezone conventions.
-- ORM or query builder selection.
-- Migration tooling.
-- Connection pool configuration.
-- Detailed indexing strategy.
-- Database role structure.
-- Presence persistence strategy.
-- Message retention and deletion implementation.
-- Backup and recovery configuration.
-- Database hosting and deployment topology.
-
-## 16. Related Documents
-
-- `docs/architecture/architecture-overview.md`
-- `docs/architecture/component-diagram.md`
-- `docs/architecture/decisions/ADR-003-database-technology.md`
-- `docs/architecture/decisions/ADR-008-data-access-and-orm-strategy.md`
-- `docs/requirements/data-lifecycle-requirements.md`
-- `docs/requirements/privacy-requirements.md`
-- `docs/requirements/business-rules.md`
-
-## 17. Document Governance
-
-This document is a design draft.
-
-It must be reviewed against the approved requirements, architecture decisions, and detailed database design before the database architecture is considered finalized.
+- Data retention periods.
+- Exact authentication token lifetimes.
+- Production database sizing and capacity.

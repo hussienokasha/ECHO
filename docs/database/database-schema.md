@@ -1,342 +1,339 @@
-# ECHO — Physical Database Schema Design
+# Database Schema
 
-- **Document Status:** Draft
-- **Version:** 0.1
-- **Database:** PostgreSQL
-- **Schema Type:** Relational
-- **Related ADR:** ADR-003
-
----
+**Project:** ECHO  
+**Version:** 1.0  
+**Status:** Final Candidate  
+**Database:** PostgreSQL  
+**ORM:** Prisma
 
 ## 1. Purpose
 
-This document defines the proposed physical database schema for ECHO.
+This document defines the logical and physical database schema for ECHO.
 
-It translates the conceptual entity model into an initial relational structure.
+It identifies the primary tables, columns, relationships, constraints, and database-level invariants.
 
-The schema is a design proposal and must not be treated as an approved production migration.
+## 2. General Conventions
 
-## 2. General Schema Conventions
+- Primary keys use UUID.
+- Timestamps use `TIMESTAMPTZ`.
+- Database names use `snake_case`.
+- Foreign keys enforce referential integrity.
+- Required fields use `NOT NULL`.
+- Unique constraints prevent duplicate values.
+- CHECK constraints enforce suitable row-level rules.
+- Prisma models map to PostgreSQL tables and columns.
 
-### 2.1 Identifiers
+## 3. Users
 
-UUID is the proposed primary key format for most independent entities.
+### Table: `users`
 
-The final UUID generation strategy remains open.
-
-Junction tables may use composite primary keys where appropriate.
-
-### 2.2 Timestamps
-
-Use PostgreSQL `TIMESTAMPTZ` for timestamps representing real-world events.
-
-Store timestamps in UTC and convert them for presentation at the application boundary.
-
-### 2.3 Naming
-
-- Tables use `snake_case`.
-- Columns use `snake_case`.
-- Primary keys use `id` unless a composite key is more appropriate.
-- Foreign keys use the referenced entity name followed by `_id`.
-
-### 2.4 Constraints
-
-Use database constraints to enforce structural integrity.
-
-Application validation remains responsible for business workflows and authorization.
-
-## 3. Proposed Tables
-
-### 3.1 users
-
-Purpose: Stores account identity and lifecycle information.
-
-| Column | Proposed Type | Constraints |
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| email | VARCHAR | Unique, Not Null |
-| username | VARCHAR | Unique, Not Null |
-| status | VARCHAR | Not Null |
-| email_verified_at | TIMESTAMPTZ | Nullable |
-| created_at | TIMESTAMPTZ | Not Null |
-| updated_at | TIMESTAMPTZ | Not Null |
+| `id` | UUID | PK |
+| `email` | VARCHAR(255) | NOT NULL, UNIQUE |
+| `password_hash` | TEXT | NOT NULL |
+| `status` | VARCHAR(30) | NOT NULL |
+| `email_verified_at` | TIMESTAMPTZ | NULL |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `updated_at` | TIMESTAMPTZ | NOT NULL |
+| `deleted_at` | TIMESTAMPTZ | NULL |
 
-Email normalization and case-insensitive uniqueness must be addressed in the final design.
+Allowed status values:
 
-### 3.2 profiles
+- `PENDING_VERIFICATION`
+- `ACTIVE`
+- `SUSPENDED`
+- `DELETION_PENDING`
+- `DELETED`
 
-Purpose: Stores user-facing profile information.
+Password hashes use Argon2id.
 
-| Column | Proposed Type | Constraints |
+## 4. User Sessions
+
+### Table: `user_sessions`
+
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| user_id | UUID | Foreign Key, Unique |
-| display_name | VARCHAR | Not Null |
-| bio | TEXT | Nullable |
-| avatar_url | TEXT | Nullable |
-| country | VARCHAR | Nullable |
-| language | VARCHAR | Nullable |
-| created_at | TIMESTAMPTZ | Not Null |
-| updated_at | TIMESTAMPTZ | Not Null |
+| `id` | UUID | PK |
+| `user_id` | UUID | FK → users.id |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `expires_at` | TIMESTAMPTZ | NOT NULL |
+| `last_used_at` | TIMESTAMPTZ | NULL |
+| `revoked_at` | TIMESTAMPTZ | NULL |
+| `ip_address` | INET | NULL |
+| `user_agent` | TEXT | NULL |
 
-`user_id` references `users.id`.
+A session belongs to one user.
 
-The unique constraint enforces one profile per user.
+## 5. Refresh Tokens
 
-### 3.3 credentials
+### Table: `refresh_tokens`
 
-Purpose: Stores authentication credential information.
-
-| Column | Proposed Type | Constraints |
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| user_id | UUID | Foreign Key, Unique |
-| password_hash | TEXT | Not Null |
-| password_updated_at | TIMESTAMPTZ | Nullable |
-| created_at | TIMESTAMPTZ | Not Null |
-| updated_at | TIMESTAMPTZ | Not Null |
+| `id` | UUID | PK |
+| `session_id` | UUID | FK → user_sessions.id |
+| `token_hash` | TEXT | NOT NULL, UNIQUE |
+| `expires_at` | TIMESTAMPTZ | NOT NULL |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `revoked_at` | TIMESTAMPTZ | NULL |
+| `replaced_by_token_id` | UUID | NULL, self-FK, UNIQUE |
 
-This initial structure assumes password-based authentication.
+Only token hashes are stored.
 
-It must be revisited if multiple authentication methods are introduced.
+A replacement token can be referenced by at most one previous token.
 
-### 3.4 refresh_sessions
+A token must not reference itself as its replacement.
 
-Purpose: Stores revocable authentication sessions.
+## 6. User Profiles
 
-| Column | Proposed Type | Constraints |
+### Table: `user_profiles`
+
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| user_id | UUID | Foreign Key |
-| token_hash | TEXT | Unique, Not Null |
-| expires_at | TIMESTAMPTZ | Not Null |
-| revoked_at | TIMESTAMPTZ | Nullable |
-| created_at | TIMESTAMPTZ | Not Null |
-| last_used_at | TIMESTAMPTZ | Nullable |
+| `id` | UUID | PK |
+| `user_id` | UUID | FK → users.id, UNIQUE |
+| `display_name` | VARCHAR(80) | NOT NULL |
+| `date_of_birth` | DATE | NOT NULL |
+| `bio` | VARCHAR(500) | NULL |
+| `gender` | VARCHAR(30) | NULL |
+| `country_code` | CHAR(2) | NULL |
+| `preferred_language` | VARCHAR(20) | NULL |
+| `avatar_media_id` | UUID | NULL, FK → media_assets.id |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `updated_at` | TIMESTAMPTZ | NOT NULL |
 
-Expired and revoked sessions must not be accepted by authentication logic.
+The system must enforce the minimum account age requirement of 18 years through backend validation and appropriate database-level protection where practical.
 
-### 3.5 interests
+## 7. User Preferences
 
-Purpose: Stores the interest catalog.
+### Table: `user_preferences`
 
-| Column | Proposed Type | Constraints |
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| name | VARCHAR | Not Null |
-| slug | VARCHAR | Unique, Not Null |
-| description | TEXT | Nullable |
-| is_active | BOOLEAN | Not Null |
-| created_at | TIMESTAMPTZ | Not Null |
-| updated_at | TIMESTAMPTZ | Not Null |
+| `id` | UUID | PK |
+| `user_id` | UUID | FK → users.id, UNIQUE |
+| `discoverable` | BOOLEAN | NOT NULL, DEFAULT TRUE |
+| `language_filter_enabled` | BOOLEAN | NOT NULL, DEFAULT FALSE |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `updated_at` | TIMESTAMPTZ | NOT NULL |
 
-### 3.6 user_interests
+## 8. Interests
 
-Purpose: Implements the many-to-many relationship between users and interests.
+### Table: `interests`
 
-| Column | Proposed Type | Constraints |
+| Column | Type | Constraints |
 |---|---|---|
-| user_id | UUID | Foreign Key |
-| interest_id | UUID | Foreign Key |
-| created_at | TIMESTAMPTZ | Not Null |
+| `id` | UUID | PK |
+| `name` | VARCHAR(100) | NOT NULL |
+| `slug` | VARCHAR(120) | NOT NULL, UNIQUE |
+| `description` | TEXT | NULL |
+| `is_active` | BOOLEAN | NOT NULL, DEFAULT TRUE |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
 
-Proposed primary key:
+### Table: `user_interests`
 
-`PRIMARY KEY (user_id, interest_id)`
-
-The maximum of ten interests per user must be enforced through an atomic and concurrency-safe application workflow or an appropriately designed database mechanism.
-
-A simple application-side count without concurrency protection is insufficient.
-
-### 3.7 conversations
-
-Purpose: Stores conversation metadata.
-
-| Column | Proposed Type | Constraints |
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| type | VARCHAR | Not Null |
-| status | VARCHAR | Not Null |
-| created_at | TIMESTAMPTZ | Not Null |
-| updated_at | TIMESTAMPTZ | Not Null |
+| `user_id` | UUID | PK, FK → users.id |
+| `interest_id` | UUID | PK, FK → interests.id |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
 
-Conversation types and lifecycle states require final domain definitions.
+Composite primary key:
 
-### 3.8 conversation_participants
+`(user_id, interest_id)`
 
-Purpose: Associates users with conversations.
+The maximum of ten interests per user is a cross-row invariant. It must be enforced transactionally by the backend using appropriate locking or an equivalent concurrency-safe database mechanism.
 
-| Column | Proposed Type | Constraints |
+A normal CHECK constraint cannot enforce this aggregate count.
+
+## 9. Conversations
+
+### Table: `conversations`
+
+| Column | Type | Constraints |
 |---|---|---|
-| conversation_id | UUID | Foreign Key |
-| user_id | UUID | Foreign Key |
-| joined_at | TIMESTAMPTZ | Not Null |
-| left_at | TIMESTAMPTZ | Nullable |
-| role | VARCHAR | Nullable |
+| `id` | UUID | PK |
+| `type` | VARCHAR(20) | NOT NULL |
+| `created_by_user_id` | UUID | FK → users.id |
+| `direct_user_low_id` | UUID | NULL, FK → users.id |
+| `direct_user_high_id` | UUID | NULL, FK → users.id |
+| `name` | VARCHAR(120) | NULL |
+| `description` | VARCHAR(500) | NULL |
+| `avatar_media_id` | UUID | NULL, FK → media_assets.id |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `updated_at` | TIMESTAMPTZ | NOT NULL |
+| `deleted_at` | TIMESTAMPTZ | NULL |
 
-Proposed primary key:
+Allowed types:
 
-`PRIMARY KEY (conversation_id, user_id)`
+- `DIRECT`
+- `GROUP`
 
-The model must support the approved conversation membership and access rules.
+### Direct Conversation Constraints
 
-Historical membership requirements may require a different key strategy if users can leave and rejoin.
+For `DIRECT`:
 
-### 3.9 messages
+- `direct_user_low_id` is required.
+- `direct_user_high_id` is required.
+- Both IDs must be different.
+- `direct_user_low_id` must be less than `direct_user_high_id`.
+- The pair must be unique.
 
-Purpose: Stores persistent conversation messages.
+For `GROUP`:
 
-| Column | Proposed Type | Constraints |
+- Both direct-user fields must be NULL.
+
+A partial unique index is recommended:
+
+`UNIQUE (direct_user_low_id, direct_user_high_id) WHERE type = 'DIRECT'`
+
+The database constraint prevents duplicate direct conversation pairs.
+
+The backend must ensure that the two conversation participants correspond to the stored pair.
+
+## 10. Conversation Participants
+
+### Table: `conversation_participants`
+
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| conversation_id | UUID | Foreign Key |
-| sender_id | UUID | Foreign Key |
-| content | TEXT | Not Null |
-| message_type | VARCHAR | Not Null |
-| created_at | TIMESTAMPTZ | Not Null |
-| updated_at | TIMESTAMPTZ | Nullable |
-| deleted_at | TIMESTAMPTZ | Nullable |
+| `id` | UUID | PK |
+| `conversation_id` | UUID | FK → conversations.id |
+| `user_id` | UUID | FK → users.id |
+| `role` | VARCHAR(20) | NULL |
+| `joined_at` | TIMESTAMPTZ | NOT NULL |
+| `left_at` | TIMESTAMPTZ | NULL |
+| `last_read_at` | TIMESTAMPTZ | NULL |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `updated_at` | TIMESTAMPTZ | NOT NULL |
 
-The database structure must support efficient retrieval by conversation and chronological order.
+Unique constraint:
 
-The backend must verify sender membership before inserting a message.
+`UNIQUE (conversation_id, user_id)`
 
-### 3.10 privacy_settings
+Allowed group roles:
 
-Purpose: Stores user privacy preferences.
+- `OWNER`
+- `ADMIN`
+- `MEMBER`
 
-| Column | Proposed Type | Constraints |
+For group conversations, role is required.
+
+For direct conversations, role is NULL.
+
+The database must prevent more than one OWNER per group through a suitable partial unique index.
+
+The backend transaction must guarantee that each completed group has exactly one OWNER.
+
+## 11. Messages
+
+### Table: `messages`
+
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| user_id | UUID | Foreign Key, Unique |
-| profile_visibility | VARCHAR | Not Null |
-| presence_visibility | VARCHAR | Not Null |
-| message_permissions | VARCHAR | Not Null |
-| created_at | TIMESTAMPTZ | Not Null |
-| updated_at | TIMESTAMPTZ | Not Null |
+| `id` | UUID | PK |
+| `conversation_id` | UUID | FK → conversations.id |
+| `sender_id` | UUID | FK → users.id |
+| `content` | TEXT | NULL |
+| `message_type` | VARCHAR(30) | NOT NULL |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `updated_at` | TIMESTAMPTZ | NOT NULL |
+| `edited_at` | TIMESTAMPTZ | NULL |
+| `deleted_at` | TIMESTAMPTZ | NULL |
 
-The final structure must reflect the approved privacy rules.
+The sender must be a valid participant in the conversation.
 
-### 3.11 audit_events
+This cross-table authorization invariant is enforced by the backend application within the message creation workflow.
 
-Purpose: Stores security and administrative audit events.
+Allowed message types should be defined centrally in the application and documented as database constraints where appropriate.
 
-| Column | Proposed Type | Constraints |
+## 12. Media Assets
+
+### Table: `media_assets`
+
+| Column | Type | Constraints |
 |---|---|---|
-| id | UUID | Primary Key |
-| user_id | UUID | Nullable Foreign Key |
-| event_type | VARCHAR | Not Null |
-| actor_type | VARCHAR | Not Null |
-| metadata | JSONB | Nullable |
-| created_at | TIMESTAMPTZ | Not Null |
+| `id` | UUID | PK |
+| `owner_user_id` | UUID | FK → users.id |
+| `storage_key` | TEXT | NOT NULL, UNIQUE |
+| `original_filename` | VARCHAR(255) | NULL |
+| `mime_type` | VARCHAR(100) | NOT NULL |
+| `size_bytes` | BIGINT | NOT NULL |
+| `status` | VARCHAR(30) | NOT NULL |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
+| `updated_at` | TIMESTAMPTZ | NOT NULL |
+| `deleted_at` | TIMESTAMPTZ | NULL |
 
-Audit metadata must be limited to necessary information and must not contain credentials or raw tokens.
+Binary content is stored in Object Storage.
 
-## 4. Referential Integrity
+PostgreSQL stores metadata and storage references.
 
-The following foreign key relationships are required:
+## 13. Message Attachments
 
-| Child Table | Foreign Key | Parent Table |
+### Table: `message_attachments`
+
+| Column | Type | Constraints |
 |---|---|---|
-| profiles | user_id | users |
-| credentials | user_id | users |
-| refresh_sessions | user_id | users |
-| user_interests | user_id | users |
-| user_interests | interest_id | interests |
-| conversation_participants | conversation_id | conversations |
-| conversation_participants | user_id | users |
-| messages | conversation_id | conversations |
-| messages | sender_id | users |
-| privacy_settings | user_id | users |
-| audit_events | user_id | users |
+| `id` | UUID | PK |
+| `message_id` | UUID | FK → messages.id |
+| `media_asset_id` | UUID | FK → media_assets.id |
+| `created_at` | TIMESTAMPTZ | NOT NULL |
 
-Delete and update actions must be selected according to the data lifecycle and privacy requirements.
+A message may have multiple attachments.
 
-Cascading deletion must not be applied indiscriminately, particularly to audit and security records.
+The application must validate media ownership and access authorization.
 
-## 5. Integrity Requirements
+## 14. Referential Actions
 
-The physical schema must support:
+Recommended baseline:
 
-- Unique user identity fields according to identity policy.
-- One profile per user.
-- One credential record per user under the initial password model.
-- Unique user-interest pairs.
-- Maximum ten interests per user.
-- Unique conversation-user participation records.
-- Valid message ownership.
-- Valid message-to-conversation relationships.
-- One privacy settings record per user.
+- User-owned dependent records: use explicit lifecycle workflows rather than indiscriminate cascading deletion.
+- User sessions and refresh tokens: revoke or delete according to authentication lifecycle policy.
+- Conversation participants: preserve membership history where required.
+- Messages: apply the approved retention and deletion policy.
+- Media assets: coordinate database metadata removal with Object Storage cleanup.
 
-Business-level authorization must be enforced by the backend.
+Hard deletion behavior must be explicitly reviewed before production deployment.
 
-## 6. Message Ordering
+## 15. Database-Level Constraints
 
-Message retrieval must use a deterministic ordering strategy.
+The following constraints require explicit implementation:
 
-The initial expected ordering is based on:
+- Unique email.
+- Unique refresh token hash.
+- Unique replacement token reference.
+- Unique user profile per user.
+- Unique preferences per user.
+- Unique interest slug.
+- Unique user-interest pair.
+- Maximum ten interests per user through a transactional invariant.
+- Unique direct conversation participant pair.
+- Unique conversation-user participant pair.
+- At most one OWNER per group.
+- Direct conversation pair fields required and ordered.
+- Group conversation pair fields NULL.
+- Positive media size.
+- Valid conversation type and role values.
 
-- `created_at`
-- A unique message identifier as a tie-breaker where required.
+## 16. Implementation Notes
 
-Pagination must use a stable cursor strategy.
+Some constraints are not fully expressible using standard Prisma schema declarations.
 
-The exact cursor fields and consistency behavior will be defined in API design.
+Where necessary, implement them in reviewed SQL migration files.
 
-## 7. Delete and Update Policies
+Examples:
 
-The final schema must define behavior for:
+- Partial unique indexes.
+- Advanced CHECK constraints.
+- Database triggers or deferred constraint mechanisms, if required.
 
-- User deletion.
-- Profile deletion.
-- Credential revocation.
-- Session expiration.
-- Interest removal.
-- Conversation deletion or archival.
-- Message deletion.
-- Privacy setting removal.
-- Audit record retention.
+Prisma schema and PostgreSQL migrations must remain consistent.
 
-Soft deletion must not be used automatically for every table.
-
-The strategy must reflect the actual lifecycle and legal requirements.
-
-## 8. Schema Evolution
-
-Schema changes must be version-controlled through database migrations.
-
-Direct untracked production schema changes are not permitted.
-
-Migrations must be reviewed and tested before production deployment.
-
-## 9. Deferred Decisions
-
-- Final identifier strategy.
-- Exact data types and lengths.
-- Case-insensitive identity uniqueness.
-- Conversation participant history.
-- Message edit and deletion semantics.
-- Referential actions.
-- Check constraints and enum strategy.
-- Maximum-interest enforcement mechanism.
-- Audit retention.
-- Database-level authorization strategy.
-- Migration tooling.
-
-## 10. Related Documents
+## 17. Related Documents
 
 - `database-architecture.md`
-- `entity-relationship-diagram.md`
 - `data-dictionary.md`
+- `entity-relationship-diagram.md`
 - `indexing-and-query-strategy.md`
 - `migrations-and-versioning.md`
-- `docs/requirements/business-rules.md`
-- `docs/requirements/data-lifecycle-requirements.md`
-
-## 11. Document Governance
-
-This document is a proposed physical schema.
-
-It must be reviewed and reconciled with the final domain model before implementation.
-
-No production migration should be generated directly from this draft without completing that review.

@@ -1,235 +1,210 @@
-# ECHO — Entity Relationship Diagram
+# Entity Relationship Diagram
 
-- **Document Status:** Draft
-- **Version:** 0.1
-- **Database:** PostgreSQL
-- **Diagram Tool:** draw.io (diagrams.net)
-- **Diagram Source:** `docs/architecture/diagrams/database-erd.drawio`
-
----
+**Project:** ECHO  
+**Version:** 1.0  
+**Status:** Final Candidate  
+**Diagram Source:** Draw.io
 
 ## 1. Purpose
 
-This document describes the conceptual and logical entity relationships for the ECHO database.
+This document describes the relationships between ECHO database entities.
 
-It establishes the main entities, their relationships, and the expected cardinalities.
+The editable visual representation is maintained using Draw.io.
 
-The accompanying draw.io diagram will provide a visual representation of the database model.
+## 2. Database Entities
 
-The diagram source file will be maintained separately in the architecture diagrams directory.
+The ERD contains the following entities:
 
-## 2. Modeling Principles
+1. users
+2. user_sessions
+3. refresh_tokens
+4. user_profiles
+5. user_preferences
+6. interests
+7. user_interests
+8. conversations
+9. conversation_participants
+10. messages
+11. media_assets
+12. message_attachments
 
-The entity relationship model follows these principles:
+## 3. Relationships
 
-- Use relational modeling for core business data.
-- Define explicit relationships between entities.
-- Use primary keys to identify records.
-- Use foreign keys to maintain referential integrity.
-- Use junction tables for many-to-many relationships.
-- Avoid unnecessary duplication.
-- Separate authentication data from public profile data.
-- Design conversation participation explicitly.
-- Ensure message ownership and conversation membership can be validated.
+### 3.1 Users and Authentication
 
-## 3. Core Entities
+| Parent | Child | Cardinality | Description |
+|---|---|---|---|
+| users | user_sessions | 1:N | A user may have multiple sessions |
+| user_sessions | refresh_tokens | 1:N | A session may have multiple rotated tokens |
 
-The initial conceptual model includes:
+`refresh_tokens.replaced_by_token_id` creates a self-referencing relationship between refresh token records.
 
-| Entity | Responsibility |
-|---|---|
-| User | Core user identity and account state |
-| Profile | User-facing profile information |
-| Credential | Authentication credential information |
-| RefreshSession | Revocable authentication sessions |
-| Interest | Available interest definitions |
-| UserInterest | User-to-interest relationship |
-| Conversation | Conversation metadata |
-| ConversationParticipant | Users participating in conversations |
-| Message | Persistent conversation messages |
-| PrivacySetting | User privacy preferences |
-| AuditEvent | Security and administrative audit records |
+A token may reference one replacement token, and a replacement token may be referenced by at most one previous token.
 
-Additional entities may be introduced when detailed requirements justify them.
+### 3.2 Users and Profiles
 
-## 4. Entity Relationships
+| Parent | Child | Cardinality | Description |
+|---|---|---|---|
+| users | user_profiles | 1:0..1 | A user has at most one profile |
+| users | user_preferences | 1:0..1 | A user has at most one preferences record |
 
-### 4.1 User and Profile
+### 3.3 Users and Interests
 
-- One User has one Profile.
-- Each Profile belongs to exactly one User.
-- Profile records must not exist without an owning User.
+| Parent | Child | Cardinality | Description |
+|---|---|---|---|
+| users | user_interests | 1:N | A user can select multiple interests |
+| interests | user_interests | 1:N | An interest can belong to multiple users |
 
-Expected cardinality:
+This is a many-to-many relationship resolved through `user_interests`.
 
-`User (1) —— (1) Profile`
+A maximum of ten selections per user is enforced through a concurrency-safe transactional invariant.
 
-### 4.2 User and Credential
+### 3.4 Users and Conversations
 
-- A User has authentication credential information.
-- Credential storage must be separated from public profile information.
-- The model must support secure password verification without storing plaintext passwords.
+| Parent | Child | Cardinality | Description |
+|---|---|---|---|
+| users | conversations | 1:N | A user may create multiple conversations |
+| conversations | conversation_participants | 1:N | A conversation has multiple participant records |
+| users | conversation_participants | 1:N | A user may participate in multiple conversations |
 
-Expected cardinality:
+The many-to-many relationship between users and conversations is resolved through `conversation_participants`.
 
-`User (1) —— (1) Credential`
+### 3.5 Conversation Types
 
-The final credential model may change if authentication supports multiple credential types.
+A conversation is represented by one record in `conversations`.
 
-### 4.3 User and RefreshSession
+#### Direct Conversation
 
-- A User can have multiple authentication sessions.
-- Each session belongs to one User.
-- Sessions must support expiration and revocation.
+- Exactly two participants.
+- Canonical user pair stored in `direct_user_low_id` and `direct_user_high_id`.
+- Unique canonical pair prevents duplicate direct conversations.
+- Both direct participant IDs must correspond to the actual participant records.
 
-Expected cardinality:
+#### Group Conversation
 
-`User (1) —— (N) RefreshSession`
+- Three or more participants after creation.
+- Group metadata is stored in `conversations`.
+- Participant roles are stored in `conversation_participants.role`.
+- Exactly one participant has the `OWNER` role.
+- Multiple `ADMIN` and `MEMBER` participants are allowed.
 
-### 4.4 User and Interest
+### 3.6 Conversations and Messages
 
-Users can select multiple interests, and each interest can be associated with multiple users.
+| Parent | Child | Cardinality | Description |
+|---|---|---|---|
+| conversations | messages | 1:N | A conversation contains multiple messages |
+| users | messages | 1:N | A user can send multiple messages |
 
-This is a many-to-many relationship implemented through UserInterest.
+A message belongs to one conversation and has one sender.
 
-Expected relationships:
+The backend must verify that the sender is a valid participant.
 
-`User (1) —— (N) UserInterest`
+### 3.7 Messages and Attachments
 
-`Interest (1) —— (N) UserInterest`
+| Parent | Child | Cardinality | Description |
+|---|---|---|---|
+| messages | message_attachments | 1:N | A message may contain multiple attachments |
+| media_assets | message_attachments | 1:N | A media asset may be referenced by attachment records according to lifecycle policy |
 
-A unique constraint should prevent duplicate user-interest associations.
+### 3.8 Media Relationships
 
-The maximum of ten interests per user must be enforced by the application and, where practical, by an appropriate database strategy.
+| Parent | Child | Cardinality | Description |
+|---|---|---|---|
+| users | media_assets | 1:N | A user may own multiple media assets |
+| media_assets | user_profiles | 1:0..N | A media asset may be referenced as an avatar according to the application's reuse policy |
+| media_assets | conversations | 1:0..N | A media asset may be referenced as a group avatar according to the application's reuse policy |
 
-### 4.5 User and Conversation
+The avatar foreign keys are optional.
 
-Users can participate in multiple conversations.
+The actual binary content remains in Object Storage.
 
-A conversation can contain multiple participants.
+## 4. Relationship Summary
 
-The relationship is implemented through ConversationParticipant.
+```text
+users
+ ├── user_sessions
+ │    └── refresh_tokens
+ │
+ ├── user_profiles
+ ├── user_preferences
+ ├── user_interests
+ │    └── interests
+ │
+ ├── conversations (created_by_user_id)
+ │    ├── conversation_participants
+ │    └── messages
+ │         └── message_attachments
+ │              └── media_assets
+ │
+ └── media_assets
+```
 
-Expected relationships:
+## 5. Key Constraints
 
-`User (1) —— (N) ConversationParticipant`
+### Identity
 
-`Conversation (1) —— (N) ConversationParticipant`
+- `users.email` is unique.
+- `user_profiles.user_id` is unique.
+- `user_preferences.user_id` is unique.
 
-The model must support checking conversation membership before allowing access to conversation data.
+### Authentication
 
-### 4.6 Conversation and Message
+- `refresh_tokens.token_hash` is unique.
+- `refresh_tokens.replaced_by_token_id` is unique when non-null.
 
-- A Conversation can contain multiple Messages.
-- Each Message belongs to one Conversation.
-- Each Message has one sender.
-- The sender must be a valid User.
-- Authorization must verify that the sender is an eligible participant.
+### Interests
 
-Expected relationships:
+- `(user_id, interest_id)` is unique.
+- Maximum ten interests per user is a transactional invariant.
 
-`Conversation (1) —— (N) Message`
+### Conversations
 
-`User (1) —— (N) Message`
+- `(conversation_id, user_id)` is unique.
+- Direct conversation canonical pairs are unique.
+- Direct conversations require exactly two participants.
+- Group conversations require at least three participants after creation.
+- Group conversations have exactly one owner.
 
-### 4.7 User and PrivacySetting
+### Messages
 
-- Each user owns privacy settings.
-- A user must not access another user's private settings without authorization.
-- Privacy settings must be applied by backend authorization and visibility logic.
+- Every message references one conversation.
+- Every message references one sender.
+- Sender authorization must be validated against conversation membership.
 
-Expected cardinality:
+## 6. Implementation Notes
 
-`User (1) —— (1) PrivacySetting`
+The ERD describes logical relationships and does not imply that every invariant can be implemented using a simple foreign key.
 
-### 4.8 User and AuditEvent
+The following require transactional application logic or advanced database enforcement:
 
-Audit records may reference a user when an event is associated with a specific account.
+- Exact participant count for direct conversations.
+- Minimum participant count for completed groups.
+- Exactly one owner for every group.
+- Maximum ten interests per user.
+- Sender membership validation.
 
-Expected relationship:
+A partial unique index can enforce at most one owner per conversation. The backend transaction must guarantee at least one owner and must preserve ownership during all membership operations.
 
-`User (1) —— (N) AuditEvent`
+Where stronger database enforcement is required, use reviewed PostgreSQL triggers or deferred constraint mechanisms.
 
-Audit records may also represent system-generated events without a user reference.
+## 7. Draw.io Maintenance
 
-## 5. Conceptual Relationship Summary
+The visual diagram must:
 
-| Parent Entity | Child Entity | Relationship |
-|---|---|---|
-| User | Profile | One-to-One |
-| User | Credential | One-to-One |
-| User | RefreshSession | One-to-Many |
-| User | UserInterest | One-to-Many |
-| Interest | UserInterest | One-to-Many |
-| User | ConversationParticipant | One-to-Many |
-| Conversation | ConversationParticipant | One-to-Many |
-| Conversation | Message | One-to-Many |
-| User | Message | One-to-Many |
-| User | PrivacySetting | One-to-One |
-| User | AuditEvent | One-to-Many |
-
-## 6. Important Integrity Rules
-
-The logical model must support the following integrity requirements:
-
-1. A profile must reference an existing user.
-2. A credential must reference an existing user.
-3. A user-interest association must reference an existing user and interest.
-4. A user must not have duplicate associations with the same interest.
-5. A conversation participant must reference an existing user and conversation.
-6. A conversation must not contain duplicate participant records for the same user.
-7. A message must reference an existing conversation and sender.
-8. A message sender must be authorized to participate in the conversation.
-9. Privacy settings must belong to an existing user.
-10. Authentication sessions must belong to valid account records.
-
-Database constraints should enforce structural integrity. Authorization rules must remain enforced by the backend.
-
-## 7. Diagram Requirements
-
-The draw.io diagram should:
-
-- Show all core entities.
-- Show primary keys and foreign keys.
+- Match the table and column names in `database-schema.md`.
+- Show primary and foreign keys.
 - Show relationship cardinalities.
-- Distinguish junction tables.
-- Group entities by logical domain.
-- Use consistent naming conventions.
-- Clearly identify optional relationships.
-- Avoid showing implementation details that have not been decided.
+- Distinguish Direct and Group Conversation rules.
+- Show the user-to-conversation many-to-many relationship.
+- Show media metadata separately from Object Storage binary content.
+- Reflect the latest approved database schema.
 
-The diagram must be stored as:
+The Draw.io source is the editable source of truth for the visual ERD.
 
-`docs/architecture/diagrams/database-erd.drawio`
-
-An SVG or PNG export may be generated for documentation and review.
-
-## 8. Deferred Decisions
-
-The following details remain subject to detailed schema design:
-
-- Identifier types.
-- Exact column definitions.
-- Nullability.
-- Unique constraints.
-- Delete and update behaviors.
-- Message editing and deletion representation.
-- Account deletion and anonymization strategy.
-- Audit event retention.
-- Authentication credential variants.
-- Conversation type and participant rules.
-
-## 9. Related Documents
+## 8. Related Documents
 
 - `database-architecture.md`
-- `data-dictionary.md`
 - `database-schema.md`
+- `data-dictionary.md`
 - `indexing-and-query-strategy.md`
-- `docs/requirements/business-rules.md`
-- `docs/requirements/data-lifecycle-requirements.md`
-
-## 10. Document Governance
-
-This document is a conceptual and logical database design draft.
-
-The ERD must be reconciled with the final requirements and physical database schema before implementation approval.
+- `migrations-and-versioning.md`
